@@ -35,10 +35,15 @@ resource "kubernetes_namespace_v1" "mail" {
 # for future webmail accounts.
 #
 # Stalwart's main container is 500m/768Mi limits, applier 200m/128Mi,
-# Roundcube 200m/256Mi, smtp-relay 100m/32Mi — a hair under 1.1Gi
-# memory limits with all four pods running, plus the operator's
-# expected mailbox count is one digit. 2Gi memory + 2 CPU leaves
-# enough room without blowing past a typical home-lab node.
+# Roundcube 500m/512Mi, smtp-relay 100m/32Mi — about 1.4Gi memory
+# limits with all four pods running, plus the operator's
+# expected mailbox count is one digit.
+#
+# The quota counts a pod at the larger of its containers' sum and its
+# biggest init container, so Stalwart's 1 CPU / 1Gi init step counts in
+# full. The volume backups (one Job per volume, 500m/512Mi each, at the
+# same time) also run here: at 2 CPU / 2Gi their pods were refused and
+# no backup ran; the limits leave room for two of them on top.
 resource "kubernetes_resource_quota_v1" "mail" {
   for_each = local.mail == null ? toset([]) : toset(["enabled"])
 
@@ -54,9 +59,9 @@ resource "kubernetes_resource_quota_v1" "mail" {
     hard = {
       "requests.cpu"    = "1"
       "requests.memory" = "1Gi"
-      "limits.cpu"      = "2"
-      "limits.memory"   = "2Gi"
-      "pods"            = "6"
+      "limits.cpu"      = "3"
+      "limits.memory"   = "3Gi"
+      "pods"            = "8"
     }
   }
 }

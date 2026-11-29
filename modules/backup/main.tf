@@ -423,13 +423,16 @@ resource "kubernetes_cron_job_v1" "postgres" {
                 STAGE=$(mktemp -d)
                 trap 'rm -rf "$STAGE"' EXIT
 
+                # gzip -6, not -9: -9 is several times slower for a few
+                # percent, and on a multi-GiB database the dump outgrew the
+                # night (and the verify window) at -9.
                 if [ -z "$DATABASES" ]; then
                   echo "[postgres] DATABASES empty — pg_dumpall"
-                  pg_dumpall --clean --if-exists | gzip -9 >"$STAGE/all.sql.gz"
+                  pg_dumpall --clean --if-exists | gzip -6 >"$STAGE/all.sql.gz"
                 else
                   for db in $DATABASES; do
                     echo "[postgres] pg_dump $db"
-                    pg_dump --clean --if-exists -d "$db" | gzip -9 >"$STAGE/$db.sql.gz"
+                    pg_dump --clean --if-exists -d "$db" | gzip -6 >"$STAGE/$db.sql.gz"
                   done
                 fi
 
@@ -439,9 +442,13 @@ resource "kubernetes_cron_job_v1" "postgres" {
               EOT
               ]
 
+              # pg_dump alone reached ~460Mi RSS on a 13 GiB database and
+              # the job was OOM-killed at 512Mi; the page cache of the staged
+              # dump is charged here too. Two CPUs: pg_dump and gzip run side
+              # by side, and at 500m both were throttled all night.
               resources {
-                requests = { cpu = "50m", memory = "128Mi" }
-                limits   = { cpu = "500m", memory = "512Mi" }
+                requests = { cpu = "50m", memory = "512Mi" }
+                limits   = { cpu = "2", memory = "2Gi" }
               }
             }
           }
@@ -954,15 +961,18 @@ resource "kubernetes_cron_job_v1" "pv" {
                     IFS="$old"
                   fi
                   echo "[pv] tar $name from $path"
+                  # GNU tar exits 1 when a file changed while it was read
+                  # (a live app writes: a WordPress update, a cache file).
+                  # That copy is still a usable backup; 2 and up are errors.
                   if [ -n "$dbs" ]; then
                     # Two steps: --exclude would also drop the copies if both
                     # roots went into one tar invocation.
                     # shellcheck disable=SC2086 # $excl is a list of flags
-                    tar -cf "$STAGE/$name.tar" $excl -C "$path" .
+                    tar -cf "$STAGE/$name.tar" $excl -C "$path" . || [ $? -eq 1 ]
                     tar -rf "$STAGE/$name.tar" -C "$STAGE/sqlite/$name" .
                     gzip "$STAGE/$name.tar"
                   else
-                    tar -czf "$STAGE/$name.tar.gz" -C "$path" .
+                    tar -czf "$STAGE/$name.tar.gz" -C "$path" . || [ $? -eq 1 ]
                   fi
                   IFS=','
                 done
