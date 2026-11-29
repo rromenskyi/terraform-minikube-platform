@@ -35,8 +35,8 @@ resource "kubernetes_namespace_v1" "mail" {
 # for future webmail accounts.
 #
 # Stalwart's main container is 500m/768Mi limits, applier 200m/128Mi,
-# Roundcube 200m/256Mi, smtp-relay 100m/32Mi — a hair under 1.1Gi
-# memory limits with all four pods running, plus the operator's
+# Roundcube 500m/512Mi, smtp-relay 100m/32Mi — about 1.4Gi memory
+# limits with all four pods running, plus the operator's
 # expected mailbox count is one digit.
 #
 # The quota counts a pod at the larger of its containers' sum and its
