@@ -60,8 +60,9 @@ locals {
   # flight per credit, and smbd holds every in-flight write in memory until
   # the disk takes it. With the default 8192 a fast client on a slowly
   # flushing volume pushed one smbd to 1.75 GB and got the server
-  # OOM-killed; 512 caps it at 32 MiB per connection, still enough to fill
-  # a 2.5 Gbit/s link.
+  # OOM-killed. 512 caps the write payload in flight at 32 MiB per
+  # connection (smbd's memory for it is a few times that), still enough to
+  # fill a 2.5 Gbit/s link. Upstream's suggested throttle (Samba bug 15261).
   global_stanza = join(";", [
     "server min protocol = SMB3",
     "smb2 max credits = 512",
