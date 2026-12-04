@@ -56,8 +56,15 @@ locals {
     )
   }
 
+  # `smb2 max credits`: a client may have one 64 KiB unit of writes in
+  # flight per credit, and smbd holds every in-flight write in memory until
+  # the disk takes it. With the default 8192 a fast client on a slowly
+  # flushing volume pushed one smbd to 1.75 GB and got the server
+  # OOM-killed; 512 caps it at 32 MiB per connection, still enough to fill
+  # a 2.5 Gbit/s link.
   global_stanza = join(";", [
     "server min protocol = SMB3",
+    "smb2 max credits = 512",
     "restrict anonymous = 2",
     "hosts allow = ${join(" ", concat(["127.0.0.1"], var.allowed_networks))}",
     "hosts deny = ALL",

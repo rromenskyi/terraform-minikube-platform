@@ -8,6 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- `smb2 max credits = 512` (default 8192): bounds the writes one client can have in flight, which smbd holds in memory until the disk takes them. A fast client writing to a slowly flushing volume had pushed one smbd to 1.75 GB and the container was OOM-killed.
 - ServerContainers samba a3.24.4-s4.23.8-r0 (Alpine rebuild, Samba unchanged).
 - ServerContainers samba a3.24.3-s4.23.8-r0 (Alpine rebuild, Samba unchanged).
 
