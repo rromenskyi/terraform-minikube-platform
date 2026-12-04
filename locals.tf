@@ -218,6 +218,13 @@ locals {
         seed             = null
         seed_image       = "instrumentisto/rsync-ssh:alpine3.23-r3"
         failover_seconds = 30
+        # Both requests and limits when overridden (the merge is shallow).
+        # Page cache of large writes counts against the limit: a volume
+        # that flushes slowly needs room above the server's own memory.
+        resources = {
+          requests = { cpu = "100m", memory = "256Mi" }
+          limits   = { cpu = "2", memory = "2Gi" }
+        }
       }
       # Cameras recorded by Frigate (modules/nvr). `frigate_config` is
       # Frigate's config.yml as an object; credentials are {FRIGATE_*}
