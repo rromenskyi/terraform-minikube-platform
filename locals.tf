@@ -218,6 +218,12 @@ locals {
         seed             = null
         seed_image       = "instrumentisto/rsync-ssh:alpine3.23-r3"
         failover_seconds = 30
+        # An override replaces the whole object (shallow merge): give both
+        # maps, each in full (a cpu entry left out is dropped, not kept).
+        resources = {
+          requests = { cpu = "100m", memory = "256Mi" }
+          limits   = { cpu = "2", memory = "2Gi" }
+        }
       }
       # Cameras recorded by Frigate (modules/nvr). `frigate_config` is
       # Frigate's config.yml as an object; credentials are {FRIGATE_*}

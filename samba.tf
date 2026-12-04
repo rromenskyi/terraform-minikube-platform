@@ -23,4 +23,5 @@ module "samba" {
   seed             = local.platform.services.samba.seed
   seed_image       = local.platform.services.samba.seed_image
   failover_seconds = local.platform.services.samba.failover_seconds
+  resources        = local.platform.services.samba.resources
 }

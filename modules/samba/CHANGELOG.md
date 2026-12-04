@@ -8,6 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- `aio write size = 0`: file WRITEs are processed inline (into the page cache). Slow async writes return the client's SMB2 credits in an interim response, so a fast client could queue writes without limit and smbd held them all in memory: a 3 GB copy to a slowly flushing volume pushed one smbd to 1.75 GB and the container was OOM-killed (Samba bug 15261).
 - ServerContainers samba a3.24.4-s4.23.8-r0 (Alpine rebuild, Samba unchanged).
 - ServerContainers samba a3.24.3-s4.23.8-r0 (Alpine rebuild, Samba unchanged).
 
