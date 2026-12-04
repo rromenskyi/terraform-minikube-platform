@@ -56,13 +56,14 @@ locals {
     )
   }
 
-  # `aio write size = 0`: synchronous writes. With async writes smbd answers
-  # each WRITE with an interim STATUS_PENDING that returns the client's
-  # credits at once, so credits do not throttle it, and smbd keeps every
-  # queued write's payload in memory until the disk takes it: a fast client
-  # on a slowly flushing volume pushed one smbd to 1.75 GB and the server
-  # was OOM-killed (Samba bug 15261). Synchronous, smbd reads the next
-  # request only after the write returns, and TCP holds the client back.
+  # `aio write size = 0`: smbd processes file WRITEs inline (into the page
+  # cache, not flushed to disk). An async WRITE still outstanding after
+  # 500 µs gets an interim STATUS_PENDING that returns the client's
+  # credits, so credits do not throttle it, and smbd keeps every queued
+  # write's payload in memory: a fast client on a slowly flushing volume
+  # pushed one smbd to 1.75 GB and the server was OOM-killed (Samba bug
+  # 15261). Inline, smbd reads further requests only after the write
+  # returns, and TCP holds the client back.
   global_stanza = join(";", [
     "server min protocol = SMB3",
     "aio write size = 0",
