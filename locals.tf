@@ -218,7 +218,8 @@ locals {
         seed             = null
         seed_image       = "instrumentisto/rsync-ssh:alpine3.23-r3"
         failover_seconds = 30
-        # Both requests and limits when overridden (the merge is shallow).
+        # An override replaces the whole object (shallow merge): give both
+        # maps, each in full (a cpu entry left out is dropped, not kept).
         resources = {
           requests = { cpu = "100m", memory = "256Mi" }
           limits   = { cpu = "2", memory = "2Gi" }
