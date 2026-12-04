@@ -8,7 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
-- `smb2 max credits = 512` (default 8192): bounds the writes one client can have in flight, which smbd holds in memory until the disk takes them. A fast client writing to a slowly flushing volume had pushed one smbd to 1.75 GB and the container was OOM-killed.
+- `aio write size = 0`: synchronous writes. Async writes return the client's SMB2 credits in an interim response, so a fast client could queue writes without limit and smbd held them all in memory: a 3 GB copy to a slowly flushing volume pushed one smbd to 1.75 GB and the container was OOM-killed (Samba bug 15261).
 - ServerContainers samba a3.24.4-s4.23.8-r0 (Alpine rebuild, Samba unchanged).
 - ServerContainers samba a3.24.3-s4.23.8-r0 (Alpine rebuild, Samba unchanged).
 

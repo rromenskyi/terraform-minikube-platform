@@ -56,16 +56,16 @@ locals {
     )
   }
 
-  # `smb2 max credits`: a client may have one 64 KiB unit of writes in
-  # flight per credit, and smbd holds every in-flight write in memory until
-  # the disk takes it. With the default 8192 a fast client on a slowly
-  # flushing volume pushed one smbd to 1.75 GB and got the server
-  # OOM-killed. 512 caps the write payload in flight at 32 MiB per
-  # connection (smbd's memory for it is a few times that), still enough to
-  # fill a 2.5 Gbit/s link. Upstream's suggested throttle (Samba bug 15261).
+  # `aio write size = 0`: synchronous writes. With async writes smbd answers
+  # each WRITE with an interim STATUS_PENDING that returns the client's
+  # credits at once, so credits do not throttle it, and smbd keeps every
+  # queued write's payload in memory until the disk takes it: a fast client
+  # on a slowly flushing volume pushed one smbd to 1.75 GB and the server
+  # was OOM-killed (Samba bug 15261). Synchronous, smbd reads the next
+  # request only after the write returns, and TCP holds the client back.
   global_stanza = join(";", [
     "server min protocol = SMB3",
-    "smb2 max credits = 512",
+    "aio write size = 0",
     "restrict anonymous = 2",
     "hosts allow = ${join(" ", concat(["127.0.0.1"], var.allowed_networks))}",
     "hosts deny = ALL",
