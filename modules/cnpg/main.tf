@@ -661,6 +661,16 @@ locals {
     src() { PGPASSWORD="$SRC_PASSWORD" psql -h "$SRC_HOST" -U postgres -X -v ON_ERROR_STOP=1 "$@"; }
     dst() { PGPASSWORD="$DST_PASSWORD" psql -h "$DST_HOST" -U postgres -X -v ON_ERROR_STOP=1 "$@"; }
     started=$(date +%s)
+    # "<schema>.<table> <row count>" per table of database $2, on server $1.
+    rows() {
+      "$1" -d "$2" -tA <<'SQL'
+    SELECT format('%I.%I', table_schema, table_name) || ' ' ||
+           (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I.%I', table_schema, table_name), false, true, '')))[1]::text
+      FROM information_schema.tables
+     WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('pg_catalog', 'information_schema')
+     ORDER BY 1;
+    SQL
+    }
 
     dbs=$(src -d postgres -tAc "SELECT datname FROM pg_database WHERE datallowconn AND NOT datistemplate AND datname <> 'postgres' ORDER BY 1")
     if [ -n "$DATABASES" ]; then
@@ -675,6 +685,41 @@ locals {
         printf 'ALTER DATABASE :"db" CONNECTION LIMIT -1;\n' | src -d postgres -q -v db="$db"
       done
       echo "source thawed: $(echo $dbs | wc -w) databases accept connections again"
+      exit 0
+    fi
+
+    # Only a database a cutover froze and copied here: every check passes
+    # for every listed database before the first is dropped.
+    if [ "$MODE" = drop ]; then
+      sysid='SELECT system_identifier FROM pg_control_system()'
+      src_id=$(src -d postgres -tAc "$sysid")
+      dst_id=$(dst -d postgres -tAc "$sysid")
+      if [ -z "$src_id" ] || [ "$src_id" = "$dst_id" ]; then
+        echo "source and target are the same server: nothing dropped"; exit 1
+      fi
+      for db in $dbs; do
+        limit=$(src -d postgres -tAc "SELECT datconnlimit FROM pg_database WHERE datname = '$db'")
+        if [ "$limit" != 0 ]; then echo "$db is not frozen on the source (CONNECTION LIMIT $limit): nothing dropped"; exit 1; fi
+        here=$(dst -d postgres -tAc "SELECT count(*) FROM pg_database WHERE datname = '$db'")
+        if [ "$here" != 1 ]; then echo "$db is not on the target: nothing dropped"; exit 1; fi
+        open=$(src -d postgres -tAc "SELECT count(*) FROM pg_stat_activity WHERE datname = '$db'")
+        if [ "$open" != 0 ]; then echo "$db has $open sessions on the source: nothing dropped"; exit 1; fi
+        # A complete copy: every table of the source is on the target with
+        # at least as many rows (the target has taken writes since; a
+        # restore that broke off leaves tables missing or empty).
+        rows src "$db" > /tmp/rows.src
+        rows dst "$db" > /tmp/rows.dst
+        # The count is the last field; a quoted table name may hold spaces.
+        awk '{ c = $NF; k = substr($0, 1, length($0) - length(c) - 1) }
+             FILENAME == ARGV[1] { n[k] = c; next }
+             !(k in n) || n[k] + 0 < c + 0 { print "  " k ": source " c ", target " (k in n ? n[k] : "missing") }' \
+          /tmp/rows.dst /tmp/rows.src > /tmp/short
+        if [ -s /tmp/short ]; then echo "$db: the target has fewer rows or tables than the source: nothing dropped"; cat /tmp/short; exit 1; fi
+      done
+      for db in $dbs; do
+        printf 'DROP DATABASE :"db";\n' | src -d postgres -q -v db="$db"
+        echo "dropped $db on the source"
+      done
       exit 0
     fi
 
@@ -724,15 +769,6 @@ locals {
       echo "copied $db"
     done
 
-    rows() {
-      "$1" -d "$2" -tA <<'SQL'
-    SELECT format('%I.%I', table_schema, table_name) || ' ' ||
-           (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I.%I', table_schema, table_name), false, true, '')))[1]::text
-      FROM information_schema.tables
-     WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('pg_catalog', 'information_schema')
-     ORDER BY 1;
-    SQL
-    }
     roles() { "$1" -d postgres -tAc "SELECT rolname FROM pg_roles WHERE rolname !~ '^pg_' AND rolname <> 'postgres' ORDER BY 1"; }
 
     differs=0

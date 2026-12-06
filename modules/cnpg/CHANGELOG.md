@@ -9,6 +9,7 @@ and this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 - `install_operator` (default true): false for a further cluster whose operator and backup plugin another instance of the module installs.
+- `sync.mode = "drop"`: deletes the listed databases on the source after a cutover, only if each is frozen there with no sessions and every table is in this cluster with at least as many rows.
 - `sync.databases`: copy (and freeze, thaw) only the listed databases; `sync.timeout`: how long Terraform waits for the copy Job (default 30m, as before).
 - `backup_read_timeout`: barman-cloud `--read-timeout` for WAL archive and restore (default 60, barman's own).
 - `smart_shutdown_timeout` (`spec.smartShutdownTimeout`, default 180 as the operator's).

@@ -144,8 +144,8 @@ password hashes, so clients' credentials stay valid:
    the source keeps running and reports how long it takes. The copy is a
    throwaway; row counts may differ because the source takes writes.
 2. **Cutover** (`mode = "cutover"`): freezes the source first. Every database
-   gets `CONNECTION LIMIT 0` and non-superuser sessions end, so nothing is
-   written after the dump starts. Then the Job copies and fails on any
+   gets `CONNECTION LIMIT 0` and non-superuser sessions end, so no client
+   writes after the dump starts (superusers still can). Then the Job copies and fails on any
    difference.
 3. **Point clients at the cluster.** Give the cluster the source's Service
    name (`service_name`) and Secret name (`superuser_secret_name`). Then move
@@ -153,6 +153,15 @@ password hashes, so clients' credentials stay valid:
    (`terraform state mv`), so they are updated in place, not recreated.
 4. **Roll back.** Move them back, then run `mode = "thaw"`. Writes made to the
    cluster in between stay there.
+5. **Drop the source's copy** (`mode = "drop"`, new `run` id, needs
+   `databases`) once the cutover Job passed its verification, clients use
+   this cluster and nothing will roll back. The
+   Job first checks, for every listed database, that it is frozen on the
+   source with no sessions open and that each of its tables is here with at
+   least as many rows (and that source and target are different servers);
+   any failed check drops nothing. Then it drops them on the source, one by
+   one: if a drop fails, the earlier ones are gone, so list only the rest for
+   the next run. Roles stay. This cannot be undone.
 
 `databases` limits all of this to the listed databases, e.g. to move one
 tenant from one cluster to another; the source's other databases are not
