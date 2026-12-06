@@ -329,8 +329,11 @@ module "project" {
   volume_claims            = try(each.value.volume_claims, {})
 
   # NetworkPolicy presets (network_policies.tf at the root has the targets).
-  network_policies       = try(each.value.network_policies, {})
-  network_policy_targets = local.network_policy_targets
+  network_policies = try(each.value.network_policies, {})
+  # The `postgres` preset reaches the project's own cluster.
+  network_policy_targets = local.project_pg_cluster[each.key] == "" ? local.network_policy_targets : merge(local.network_policy_targets, {
+    postgres = { namespace = local.postgres.namespace, pod_labels = { "cnpg.io/cluster" = local.project_pg_cluster[each.key] } }
+  })
 
   # Operator-supplied literal data for entries declared in this
   # project's `secrets:` map. When a `secrets:<name>` entry's name
