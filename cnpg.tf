@@ -124,7 +124,9 @@ module "cnpg" {
 # over from the platform's Postgres first (modules/cnpg README).
 
 locals {
-  cnpg_extra = local.cnpg.enabled ? local.cnpg.extra_clusters : {}
+  # A `for` filter, not a conditional: the items' YAML objects differ in
+  # shape, and a conditional cannot unify them with `{}`.
+  cnpg_extra = { for name, c in local.cnpg.extra_clusters : name => c if local.cnpg.enabled }
 
   # Where projects reach each further cluster (main.tf).
   cnpg_extra_endpoints = {
@@ -190,8 +192,14 @@ resource "terraform_data" "cnpg_extra_names" {
 
   lifecycle {
     precondition {
-      condition     = !contains(compact([local.cnpg.name, try(local.cnpg.replica_cluster.name, "")]), each.key)
-      error_message = "services.cnpg.extra_clusters: `${each.key}` is the name of the main cluster or its replica cluster."
+      condition     = !contains(compact([local.cnpg.name, try(local.cnpg.replica_cluster.name, ""), local.platform.services.postgres.service_name]), each.key)
+      error_message = "services.cnpg.extra_clusters: `${each.key}` is the name of the main cluster, its replica cluster or the shared Postgres Service (their Secrets would collide)."
+    }
+    # A cutover or thaw without a database list would freeze or thaw every
+    # tenant on the platform's Postgres (e.g. after a typo in the key).
+    precondition {
+      condition     = try(each.value.sync, null) == null || try(each.value.sync.mode, "rehearsal") == "rehearsal" || length(try(each.value.sync.databases, [])) > 0
+      error_message = "services.cnpg.extra_clusters.${each.key}.sync: mode cutover/thaw needs a non-empty `databases` list."
     }
   }
 }

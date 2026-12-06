@@ -156,7 +156,9 @@ password hashes, so clients' credentials stay valid:
 
 `databases` limits all of this to the listed databases, e.g. to move one
 tenant from one cluster to another; the source's other databases are not
-frozen. Roles are still copied in full. A large database needs a longer
+frozen. Roles are still copied in full, with the source's password hashes:
+a later copy into a cluster that already serves moved tenants resets their
+roles to the source's state (rerun their project setup to restore them). A large database needs a longer
 `timeout` than the default 30 minutes; a rehearsal shows how long it takes.
 
 ## More than one cluster
