@@ -269,6 +269,11 @@ locals {
 # =============================================================================
 # Layer 3: Projects — one entry per domain × env combination.
 # =============================================================================
+locals {
+  # Further Postgres cluster per project ("" = the platform's Postgres).
+  project_pg_cluster = { for k, p in local.projects : k => try(p.shared_services.postgres.cluster, "") }
+}
+
 module "project" {
   for_each = local.projects
 
@@ -324,8 +329,11 @@ module "project" {
   volume_claims            = try(each.value.volume_claims, {})
 
   # NetworkPolicy presets (network_policies.tf at the root has the targets).
-  network_policies       = try(each.value.network_policies, {})
-  network_policy_targets = local.network_policy_targets
+  network_policies = try(each.value.network_policies, {})
+  # The `postgres` preset reaches the project's own cluster.
+  network_policy_targets = local.project_pg_cluster[each.key] == "" ? local.network_policy_targets : merge(local.network_policy_targets, {
+    postgres = { namespace = local.postgres.namespace, pod_labels = { "cnpg.io/cluster" = local.project_pg_cluster[each.key] } }
+  })
 
   # Operator-supplied literal data for entries declared in this
   # project's `secrets:` map. When a `secrets:<name>` entry's name
@@ -340,11 +348,14 @@ module "project" {
   # when its own `enabled` flag is off, so the preconditions in
   # modules/project can reject any component that asks for a disabled
   # service with a clear error rather than a silent mis-deploy.
-  mysql_namespace           = module.mysql.namespace
-  mysql_host                = module.mysql.host
+  mysql_namespace = module.mysql.namespace
+  mysql_host      = module.mysql.host
+  # `shared_services.postgres.cluster: <name>` puts the project's databases
+  # on one of `services.cnpg.extra_clusters` (cnpg.tf) instead; an unknown
+  # name fails the plan.
   postgres_namespace        = local.postgres.namespace
-  postgres_host             = local.postgres.host
-  postgres_superuser_secret = local.postgres.superuser_secret_name
+  postgres_host             = local.project_pg_cluster[each.key] == "" ? local.postgres.host : local.cnpg_extra_endpoints[local.project_pg_cluster[each.key]].host
+  postgres_superuser_secret = local.project_pg_cluster[each.key] == "" ? local.postgres.superuser_secret_name : local.cnpg_extra_endpoints[local.project_pg_cluster[each.key]].superuser_secret_name
   redis_namespace           = module.redis.namespace
   redis_acl_namespace       = module.redis.acl_namespace
   redis_host                = module.redis.host

@@ -154,6 +154,20 @@ password hashes, so clients' credentials stay valid:
 4. **Roll back.** Move them back, then run `mode = "thaw"`. Writes made to the
    cluster in between stay there.
 
+`databases` limits all of this to the listed databases, e.g. to move one
+tenant from one cluster to another; the source's other databases are not
+frozen. Roles are still copied in full, with the source's password hashes:
+a later copy into a cluster that already serves moved tenants resets their
+roles to the source's state (rerun their project setup to restore them). A large database needs a longer
+`timeout` than the default 30 minutes; a rehearsal shows how long it takes.
+
+## More than one cluster
+
+The operator and the backup plugin are installed once per Kubernetes cluster.
+A further instance of this module (another, independent Postgres cluster, e.g.
+on other nodes or storage) sets `install_operator = false`, a different `name`
+and its own `backup_prefix`.
+
 ## Operating
 
 - **Switchover** (planned primary move, e.g. before a node reboot):

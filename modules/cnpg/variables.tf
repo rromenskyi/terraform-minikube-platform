@@ -12,6 +12,12 @@ variable "enabled" {
 
 # ── Operator ────────────────────────────────────────────────────────────────
 
+variable "install_operator" {
+  description = "Install the operator and the Barman Cloud plugin with this cluster. False for a further cluster in a cluster where another instance of this module installs them."
+  type        = bool
+  default     = true
+}
+
 variable "operator_namespace" {
   description = "Namespace for the CloudNativePG operator and the Barman Cloud plugin (the plugin must live next to the operator). The module creates it."
   type        = string
@@ -277,6 +283,8 @@ variable "sync" {
       - `rehearsal` copies while the source keeps running and taking writes; the copy is a throwaway, row-count differences are reported, not fatal.
       - `cutover` first freezes the source (`CONNECTION LIMIT 0` on its databases and ends non-superuser sessions; superusers still connect), so nothing is written after the dump starts; then copies and fails on any row-count or role difference.
       - `thaw` only lifts the freeze (`CONNECTION LIMIT -1`), to roll a cutover back.
+    - `databases`: only these databases (e.g. to move one tenant to another cluster); empty = all. A listed database missing on the source fails the Job. `cutover` and `thaw` then freeze and thaw only these. Roles are copied all the same (a database's owner and grantees must exist).
+    - `timeout`: how long Terraform waits for the Job (a Terraform duration); a large database takes longer than the default.
     Every copy recreates the target databases (`pg_dump --create --clean`), so nothing may use them yet. Roles keep their password hashes, so client credentials stay valid.
   EOT
   type = object({
@@ -284,6 +292,8 @@ variable "sync" {
     source_secret = string
     run           = optional(string, "")
     mode          = optional(string, "rehearsal")
+    databases     = optional(list(string), [])
+    timeout       = optional(string, "30m")
   })
   default = null
 
@@ -295,6 +305,11 @@ variable "sync" {
   validation {
     condition     = var.sync == null || can(regex("^([a-z0-9]([-a-z0-9]{0,30}[a-z0-9])?)?$", try(var.sync.run, "")))
     error_message = "sync.run must be empty or a short DNS label (it is part of the Job name)."
+  }
+
+  validation {
+    condition     = var.sync == null || alltrue([for d in try(var.sync.databases, []) : can(regex("^[a-z_][a-z0-9_]*$", d))])
+    error_message = "sync.databases: plain lowercase database names ([a-z_][a-z0-9_]*)."
   }
 }
 

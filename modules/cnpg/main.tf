@@ -34,6 +34,7 @@ terraform {
 
 locals {
   instances = var.enabled ? toset(["enabled"]) : toset([])
+  operator  = var.enabled && var.install_operator ? toset(["enabled"]) : toset([])
 
   tags = module.label.tags
 
@@ -214,7 +215,7 @@ module "label" {
 # ── Operator and backup plugin ─────────────────────────────────────────────
 
 resource "helm_release" "operator" {
-  for_each = local.instances
+  for_each = local.operator
 
   name             = "cnpg"
   repository       = "https://cloudnative-pg.github.io/charts"
@@ -240,7 +241,7 @@ resource "helm_release" "operator" {
 # operator's namespace, so it must be installed there, after the operator.
 # Its TLS certificates come from cert-manager.
 resource "helm_release" "barman_plugin" {
-  for_each = local.instances
+  for_each = local.operator
 
   depends_on = [helm_release.operator]
 
@@ -662,6 +663,12 @@ locals {
     started=$(date +%s)
 
     dbs=$(src -d postgres -tAc "SELECT datname FROM pg_database WHERE datallowconn AND NOT datistemplate AND datname <> 'postgres' ORDER BY 1")
+    if [ -n "$DATABASES" ]; then
+      for db in $DATABASES; do
+        if ! printf '%s\n' $dbs | grep -qxF "$db"; then echo "database $db is not on the source"; exit 1; fi
+      done
+      dbs=$DATABASES
+    fi
 
     if [ "$MODE" = thaw ]; then
       for db in $dbs; do
@@ -670,6 +677,14 @@ locals {
       echo "source thawed: $(echo $dbs | wc -w) databases accept connections again"
       exit 0
     fi
+
+    # The target must take writes before anything is frozen: right after
+    # the cluster is created its instances may still be coming up.
+    for i in $(seq 60); do
+      [ "$(dst -d postgres -tAc 'SELECT NOT pg_is_in_recovery()' 2>/dev/null)" = t ] && break
+      if [ "$i" = 60 ]; then echo "target $DST_HOST does not take writes after 10 minutes"; exit 1; fi
+      sleep 10
+    done
 
     # Roles before the freeze, while the source is unchanged. The target
     # manages its own `postgres` role; for a role that already exists
@@ -686,6 +701,15 @@ locals {
       for db in $dbs; do
         printf 'ALTER DATABASE :"db" CONNECTION LIMIT 0;\nSELECT count(pg_terminate_backend(a.pid)) AS ended FROM pg_stat_activity a JOIN pg_roles r ON r.oid = a.usesysid WHERE a.datname = :%s AND NOT r.rolsuper;\n' "'db'" \
           | src -d postgres -q -tA -v db="$db" > /dev/null
+        # pg_terminate_backend only signals: wait until the sessions are
+        # gone, so no transaction commits after the dump's snapshot.
+        for i in $(seq 30); do
+          left=$(printf 'SELECT count(*) FROM pg_stat_activity a JOIN pg_roles r ON r.oid = a.usesysid WHERE a.datname = :%s AND NOT r.rolsuper;\n' "'db'" \
+            | src -d postgres -q -tA -v db="$db")
+          [ "$left" = 0 ] && break
+          if [ "$i" = 30 ]; then echo "$db: $left client sessions still open after 60 s; the source stays frozen (mode thaw rolls back)"; exit 1; fi
+          sleep 2
+        done
       done
       echo "source frozen"
     fi
@@ -712,10 +736,16 @@ locals {
     roles() { "$1" -d postgres -tAc "SELECT rolname FROM pg_roles WHERE rolname !~ '^pg_' AND rolname <> 'postgres' ORDER BY 1"; }
 
     differs=0
-    missing=$(comm -23 <(roles src) <(roles dst))
+    # Through files, so a failing query stops the script (set -e) instead of
+    # comparing two empty outputs.
+    roles src > /tmp/roles.src
+    roles dst > /tmp/roles.dst
+    missing=$(comm -23 /tmp/roles.src /tmp/roles.dst)
     if [ -n "$missing" ]; then echo "roles missing on the target: $missing"; differs=1; fi
     for db in $dbs; do
-      if ! diff <(rows src "$db") <(rows dst "$db") > /tmp/diff; then
+      rows src "$db" > /tmp/rows.src
+      rows dst "$db" > /tmp/rows.dst
+      if ! diff /tmp/rows.src /tmp/rows.dst > /tmp/diff; then
         echo "row counts differ in $db:"; cat /tmp/diff; differs=1
       fi
     done
@@ -770,6 +800,10 @@ resource "kubernetes_job_v1" "sync" {
           env {
             name  = "MODE"
             value = var.sync.mode
+          }
+          env {
+            name  = "DATABASES"
+            value = join(" ", var.sync.databases)
           }
           env {
             name  = "SRC_HOST"
@@ -827,6 +861,6 @@ resource "kubernetes_job_v1" "sync" {
 
   wait_for_completion = true
   timeouts {
-    create = "30m"
+    create = var.sync.timeout
   }
 }
