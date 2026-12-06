@@ -112,3 +112,18 @@ run "sync_drop_needs_databases" {
 
   expect_failures = [var.sync]
 }
+
+run "sync_rejects_duplicate_databases" {
+  command = plan
+
+  variables {
+    sync = {
+      source_host   = "h"
+      source_secret = "s"
+      mode          = "drop"
+      databases     = ["a", "a", "b"]
+    }
+  }
+
+  expect_failures = [var.sync]
+}

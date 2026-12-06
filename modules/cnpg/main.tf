@@ -692,7 +692,9 @@ locals {
     # for every listed database before the first is dropped.
     if [ "$MODE" = drop ]; then
       sysid='SELECT system_identifier FROM pg_control_system()'
-      if [ "$(src -d postgres -tAc "$sysid")" = "$(dst -d postgres -tAc "$sysid")" ]; then
+      src_id=$(src -d postgres -tAc "$sysid")
+      dst_id=$(dst -d postgres -tAc "$sysid")
+      if [ -z "$src_id" ] || [ "$src_id" = "$dst_id" ]; then
         echo "source and target are the same server: nothing dropped"; exit 1
       fi
       for db in $dbs; do
@@ -707,7 +709,10 @@ locals {
         # restore that broke off leaves tables missing or empty).
         rows src "$db" > /tmp/rows.src
         rows dst "$db" > /tmp/rows.dst
-        awk 'NR == FNR { n[$1] = $2; next } !($1 in n) || n[$1] + 0 < $2 + 0 { print "  " $1 ": source " $2 ", target " ($1 in n ? n[$1] : "missing") }' \
+        # The count is the last field; a quoted table name may hold spaces.
+        awk '{ c = $NF; k = substr($0, 1, length($0) - length(c) - 1) }
+             FILENAME == ARGV[1] { n[k] = c; next }
+             !(k in n) || n[k] + 0 < c + 0 { print "  " k ": source " c ", target " (k in n ? n[k] : "missing") }' \
           /tmp/rows.dst /tmp/rows.src > /tmp/short
         if [ -s /tmp/short ]; then echo "$db: the target has fewer rows or tables than the source: nothing dropped"; cat /tmp/short; exit 1; fi
       done

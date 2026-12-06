@@ -154,7 +154,8 @@ password hashes, so clients' credentials stay valid:
 4. **Roll back.** Move them back, then run `mode = "thaw"`. Writes made to the
    cluster in between stay there.
 5. **Drop the source's copy** (`mode = "drop"`, new `run` id, needs
-   `databases`) once clients use this cluster and nothing will roll back. The
+   `databases`) once the cutover Job passed its verification, clients use
+   this cluster and nothing will roll back. The
    Job first checks, for every listed database, that it is frozen on the
    source with no sessions open and that each of its tables is here with at
    least as many rows (and that source and target are different servers);
