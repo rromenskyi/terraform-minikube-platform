@@ -226,6 +226,8 @@ locals {
         seed             = null
         seed_image       = "instrumentisto/rsync-ssh:alpine3.23-r3"
         failover_seconds = 30
+        # Inline writes by default (modules/samba `async_writes`).
+        async_writes = false
         # An override replaces the whole object (shallow merge): give both
         # maps, each in full (a cpu entry left out is dropped, not kept).
         resources = {

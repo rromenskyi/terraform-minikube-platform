@@ -131,6 +131,13 @@ variable "resources" {
   }
 }
 
+variable "async_writes" {
+  description = "false: smbd processes file WRITEs inline (`aio write size = 0`), so its memory stays small but writes are slower. true: Samba's default async writes, faster, but smbd may hold a fast client's queued writes in memory (Samba bug 15261); give the container a memory limit that covers it."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "failover_seconds" {
   description = "How long the pod stays bound to a node that is not ready or unreachable before Kubernetes moves it (tolerationSeconds). Default 300 in Kubernetes; lower = faster failover after a node crash."
   type        = number

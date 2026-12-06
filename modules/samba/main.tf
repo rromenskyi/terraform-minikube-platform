@@ -63,17 +63,18 @@ locals {
   # write's payload in memory: a fast client on a slowly flushing volume
   # pushed one smbd to 1.75 GB and the server was OOM-killed (Samba bug
   # 15261). Inline, smbd reads further requests only after the write
-  # returns, and TCP holds the client back.
-  global_stanza = join(";", [
+  # returns, and TCP holds the client back. `async_writes` keeps Samba's
+  # default instead, for a container whose memory limit covers the queue.
+  global_stanza = join(";", compact([
     "server min protocol = SMB3",
-    "aio write size = 0",
+    var.async_writes ? "" : "aio write size = 0",
     "restrict anonymous = 2",
     "hosts allow = ${join(" ", concat(["127.0.0.1"], var.allowed_networks))}",
     "hosts deny = ALL",
     "load printers = no",
     "printcap name = /dev/null",
     "disable spoolss = yes",
-  ])
+  ]))
 
   # ServerContainers env contract.
   samba_env = merge(
