@@ -212,6 +212,12 @@ shared_services:
 Each enabled service gets a per-namespace database/user and a Secret with a
 fixed name that the chart consumes through `envFrom`.
 
+Postgres in its map form also takes `cluster: <name>`: the project's
+databases go to that cluster of `services.cnpg.extra_clusters` in
+platform.yaml instead of the shared one (`PG_HOST` points there). Moving an
+existing database there is a copy with downtime (modules/cnpg README,
+`sync.databases`), not just this key.
+
 ### Application secrets
 
 ```yaml

@@ -55,3 +55,9 @@ jobs:
       run: |
         terraform init -backend=false
         terraform test
+
+    - name: Terraform Test (modules/cnpg)
+      working-directory: modules/cnpg
+      run: |
+        terraform init -backend=false
+        terraform test

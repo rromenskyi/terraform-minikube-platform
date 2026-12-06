@@ -269,6 +269,11 @@ locals {
 # =============================================================================
 # Layer 3: Projects — one entry per domain × env combination.
 # =============================================================================
+locals {
+  # Further Postgres cluster per project ("" = the platform's Postgres).
+  project_pg_cluster = { for k, p in local.projects : k => try(p.shared_services.postgres.cluster, "") }
+}
+
 module "project" {
   for_each = local.projects
 
@@ -340,11 +345,14 @@ module "project" {
   # when its own `enabled` flag is off, so the preconditions in
   # modules/project can reject any component that asks for a disabled
   # service with a clear error rather than a silent mis-deploy.
-  mysql_namespace           = module.mysql.namespace
-  mysql_host                = module.mysql.host
+  mysql_namespace = module.mysql.namespace
+  mysql_host      = module.mysql.host
+  # `shared_services.postgres.cluster: <name>` puts the project's databases
+  # on one of `services.cnpg.extra_clusters` (cnpg.tf) instead; an unknown
+  # name fails the plan.
   postgres_namespace        = local.postgres.namespace
-  postgres_host             = local.postgres.host
-  postgres_superuser_secret = local.postgres.superuser_secret_name
+  postgres_host             = local.project_pg_cluster[each.key] == "" ? local.postgres.host : local.cnpg_extra_endpoints[local.project_pg_cluster[each.key]].host
+  postgres_superuser_secret = local.project_pg_cluster[each.key] == "" ? local.postgres.superuser_secret_name : local.cnpg_extra_endpoints[local.project_pg_cluster[each.key]].superuser_secret_name
   redis_namespace           = module.redis.namespace
   redis_acl_namespace       = module.redis.acl_namespace
   redis_host                = module.redis.host

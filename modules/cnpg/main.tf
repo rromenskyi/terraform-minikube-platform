@@ -34,6 +34,7 @@ terraform {
 
 locals {
   instances = var.enabled ? toset(["enabled"]) : toset([])
+  operator  = var.enabled && var.install_operator ? toset(["enabled"]) : toset([])
 
   tags = module.label.tags
 
@@ -214,7 +215,7 @@ module "label" {
 # ── Operator and backup plugin ─────────────────────────────────────────────
 
 resource "helm_release" "operator" {
-  for_each = local.instances
+  for_each = local.operator
 
   name             = "cnpg"
   repository       = "https://cloudnative-pg.github.io/charts"
@@ -240,7 +241,7 @@ resource "helm_release" "operator" {
 # operator's namespace, so it must be installed there, after the operator.
 # Its TLS certificates come from cert-manager.
 resource "helm_release" "barman_plugin" {
-  for_each = local.instances
+  for_each = local.operator
 
   depends_on = [helm_release.operator]
 
@@ -662,6 +663,12 @@ locals {
     started=$(date +%s)
 
     dbs=$(src -d postgres -tAc "SELECT datname FROM pg_database WHERE datallowconn AND NOT datistemplate AND datname <> 'postgres' ORDER BY 1")
+    if [ -n "$DATABASES" ]; then
+      for db in $DATABASES; do
+        if ! printf '%s\n' $dbs | grep -qxF "$db"; then echo "database $db is not on the source"; exit 1; fi
+      done
+      dbs=$DATABASES
+    fi
 
     if [ "$MODE" = thaw ]; then
       for db in $dbs; do
@@ -772,6 +779,10 @@ resource "kubernetes_job_v1" "sync" {
             value = var.sync.mode
           }
           env {
+            name  = "DATABASES"
+            value = join(" ", var.sync.databases)
+          }
+          env {
             name  = "SRC_HOST"
             value = var.sync.source_host
           }
@@ -827,6 +838,6 @@ resource "kubernetes_job_v1" "sync" {
 
   wait_for_completion = true
   timeouts {
-    create = "30m"
+    create = var.sync.timeout
   }
 }

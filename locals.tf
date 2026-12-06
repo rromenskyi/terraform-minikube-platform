@@ -78,6 +78,14 @@ locals {
         # { name, createdb, createrole, login, connection_limit,
         #   url_secret: { namespace, name, key, database } | null }.
         managed_roles = []
+        # Further, independent clusters (cnpg.tf), keyed by cluster name, e.g.
+        # on other nodes or storage. A project uses one with
+        # `shared_services.postgres.cluster: <name>` in its domain yaml. Items:
+        # { instances, nodes, synchronous, storage_class, storage_size,
+        #   resources, parameters, backup_prefix,
+        #   sync: { run, mode, databases, timeout } }; `sync` copies databases
+        # from the platform's Postgres (modules/cnpg `sync`).
+        extra_clusters = {}
       }
       redis = {
         enabled       = false

@@ -112,3 +112,86 @@ module "cnpg" {
     mode          = local.cnpg.sync_mode
   } : null
 }
+
+# ── Further clusters ───────────────────────────────────────────────────────
+#
+# Independent Postgres clusters next to the platform's (`services.cnpg.
+# extra_clusters`, keyed by cluster name), e.g. on other nodes or storage for
+# a tenant that should not share the main cluster's disks or its cloud copy.
+# The main cluster's module instance installs the operator and the backup
+# plugin; these only add clusters. A project moves its databases to one with
+# `shared_services.postgres.cluster: <name>` (main.tf); `sync` copies them
+# over from the platform's Postgres first (modules/cnpg README).
+
+locals {
+  cnpg_extra = local.cnpg.enabled ? local.cnpg.extra_clusters : {}
+
+  # Where projects reach each further cluster (main.tf).
+  cnpg_extra_endpoints = {
+    for name, m in module.cnpg_extra : name => {
+      host                  = m.host
+      superuser_secret_name = m.superuser_secret_name
+    }
+  }
+}
+
+resource "random_password" "cnpg_extra_superuser" {
+  for_each = local.cnpg_extra
+  length   = 32
+  special  = false
+}
+
+module "cnpg_extra" {
+  source     = "./modules/cnpg"
+  for_each   = local.cnpg_extra
+  depends_on = [module.cnpg]
+
+  context = module.platform_label.context
+  enabled = true
+
+  install_operator = false
+
+  namespace     = kubernetes_namespace_v1.platform.metadata[0].name
+  name          = each.key
+  instances     = try(each.value.instances, 2)
+  nodes         = try(each.value.nodes, [])
+  synchronous   = try(each.value.synchronous, true)
+  storage_class = try(each.value.storage_class, "local-path")
+  storage_size  = try(each.value.storage_size, "20Gi")
+  resources     = try(each.value.resources, {})
+  parameters    = try(each.value.parameters, {})
+
+  smart_shutdown_timeout = local.cnpg.smart_shutdown_timeout
+  backup_read_timeout    = local.cnpg.backup_read_timeout
+
+  superuser_password = random_password.cnpg_extra_superuser[each.key].result
+
+  # Same bucket as the main cluster, each cluster under its own prefix.
+  backup_bucket            = var.backup_b2_bucket
+  backup_endpoint          = var.backup_b2_endpoint
+  backup_access_key_id     = var.backup_b2_access_key_id
+  backup_secret_access_key = var.backup_b2_secret_access_key
+  backup_prefix            = try(each.value.backup_prefix, "cnpg-${each.key}")
+  backup_retention         = local.cnpg.backup_retention
+  backup_schedule          = local.cnpg.backup_schedule
+
+  sync = try(each.value.sync, null) == null ? null : {
+    source_host   = local.postgres.host
+    source_secret = local.postgres.superuser_secret_name
+    run           = try(each.value.sync.run, "")
+    mode          = try(each.value.sync.mode, "rehearsal")
+    databases     = try(each.value.sync.databases, [])
+    timeout       = try(each.value.sync.timeout, "30m")
+  }
+}
+
+resource "terraform_data" "cnpg_extra_names" {
+  for_each = local.cnpg_extra
+
+  lifecycle {
+    precondition {
+      condition     = !contains(compact([local.cnpg.name, try(local.cnpg.replica_cluster.name, "")]), each.key)
+      error_message = "services.cnpg.extra_clusters: `${each.key}` is the name of the main cluster or its replica cluster."
+    }
+  }
+}
