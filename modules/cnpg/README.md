@@ -153,6 +153,10 @@ password hashes, so clients' credentials stay valid:
    (`terraform state mv`), so they are updated in place, not recreated.
 4. **Roll back.** Move them back, then run `mode = "thaw"`. Writes made to the
    cluster in between stay there.
+5. **Drop the source's copy** (`mode = "drop"`, needs `databases`) once nothing
+   will roll back: the Job checks that every listed database is frozen on the
+   source and exists in this cluster, then drops them on the source. Roles
+   stay. This cannot be undone.
 
 `databases` limits all of this to the listed databases, e.g. to move one
 tenant from one cluster to another; the source's other databases are not

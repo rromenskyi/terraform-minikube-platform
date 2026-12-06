@@ -678,6 +678,22 @@ locals {
       exit 0
     fi
 
+    # Only a database a cutover froze and copied here: all are checked
+    # before the first is dropped.
+    if [ "$MODE" = drop ]; then
+      for db in $dbs; do
+        limit=$(src -d postgres -tAc "SELECT datconnlimit FROM pg_database WHERE datname = '$db'")
+        if [ "$limit" != 0 ]; then echo "$db is not frozen on the source (CONNECTION LIMIT $limit): nothing dropped"; exit 1; fi
+        here=$(dst -d postgres -tAc "SELECT count(*) FROM pg_database WHERE datname = '$db'")
+        if [ "$here" != 1 ]; then echo "$db is not on the target: nothing dropped"; exit 1; fi
+      done
+      for db in $dbs; do
+        printf 'DROP DATABASE :"db";\n' | src -d postgres -q -v db="$db"
+        echo "dropped $db on the source"
+      done
+      exit 0
+    fi
+
     # The target must take writes before anything is frozen: right after
     # the cluster is created its instances may still be coming up.
     for i in $(seq 60); do

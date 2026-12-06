@@ -283,6 +283,7 @@ variable "sync" {
       - `rehearsal` copies while the source keeps running and taking writes; the copy is a throwaway, row-count differences are reported, not fatal.
       - `cutover` first freezes the source (`CONNECTION LIMIT 0` on its databases and ends non-superuser sessions; superusers still connect), so nothing is written after the dump starts; then copies and fails on any row-count or role difference.
       - `thaw` only lifts the freeze (`CONNECTION LIMIT -1`), to roll a cutover back.
+      - `drop` deletes the listed databases on the source once they live here: each must be frozen there (a cutover's `CONNECTION LIMIT 0`) and exist in this cluster, else the Job fails before dropping anything. Needs `databases`. Irreversible; roles stay.
     - `databases`: only these databases (e.g. to move one tenant to another cluster); empty = all. A listed database missing on the source fails the Job. `cutover` and `thaw` then freeze and thaw only these. Roles are copied all the same (a database's owner and grantees must exist).
     - `timeout`: how long Terraform waits for the Job (a Terraform duration); a large database takes longer than the default.
     Every copy recreates the target databases (`pg_dump --create --clean`), so nothing may use them yet. Roles keep their password hashes, so client credentials stay valid.
@@ -298,8 +299,13 @@ variable "sync" {
   default = null
 
   validation {
-    condition     = var.sync == null || contains(["rehearsal", "cutover", "thaw"], try(var.sync.mode, ""))
-    error_message = "sync.mode must be `rehearsal`, `cutover` or `thaw`."
+    condition     = var.sync == null || contains(["rehearsal", "cutover", "thaw", "drop"], try(var.sync.mode, ""))
+    error_message = "sync.mode must be `rehearsal`, `cutover`, `thaw` or `drop`."
+  }
+
+  validation {
+    condition     = var.sync == null || try(var.sync.mode, "") != "drop" || length(try(var.sync.databases, [])) > 0
+    error_message = "sync.mode drop needs a non-empty `databases` list."
   }
 
   validation {
