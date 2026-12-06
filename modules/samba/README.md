@@ -41,8 +41,8 @@ before seeding onto an ext4 class.
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_kubectl"></a> [kubectl](#provider\_kubectl) | ~> 1.14 |
-| <a name="provider_kubernetes"></a> [kubernetes](#provider\_kubernetes) | ~> 2.0 |
+| <a name="provider_kubectl"></a> [kubectl](#provider\_kubectl) | 1.19.0 |
+| <a name="provider_kubernetes"></a> [kubernetes](#provider\_kubernetes) | 2.38.0 |
 | <a name="provider_terraform"></a> [terraform](#provider\_terraform) | n/a |
 
 ## Modules
@@ -72,6 +72,7 @@ before seeding onto an ext4 class.
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_address_pool"></a> [address\_pool](#input\_address\_pool) | MetalLB address pool `load_balancer_ip` comes from. | `string` | `""` | no |
 | <a name="input_allowed_networks"></a> [allowed\_networks](#input\_allowed\_networks) | Client networks Samba accepts (`hosts allow`); everything else is denied. The Service keeps client source addresses, so these are the real LAN addresses. | `list(string)` | `[]` | no |
+| <a name="input_async_writes"></a> [async\_writes](#input\_async\_writes) | false: smbd processes file WRITEs inline (`aio write size = 0`), so its memory stays small but writes are slower. true: Samba's default async writes, faster, but smbd may hold a fast client's queued writes in memory (Samba bug 15261); give the container a memory limit that covers it. | `bool` | `false` | no |
 | <a name="input_context"></a> [context](#input\_context) | Serialised parent context from `terraform-null-label`. Caller passes `module.platform_label.context` from the root stack so this module chains its own label off the platform-wide context. Default `null` means the module produces a label with no inherited context. | `string` | `null` | no |
 | <a name="input_enabled"></a> [enabled](#input\_enabled) | Whether to deploy the Samba file server. False collapses every resource. | `bool` | `false` | no |
 | <a name="input_failover_seconds"></a> [failover\_seconds](#input\_failover\_seconds) | How long the pod stays bound to a node that is not ready or unreachable before Kubernetes moves it (tolerationSeconds). Default 300 in Kubernetes; lower = faster failover after a node crash. | `number` | `30` | no |
