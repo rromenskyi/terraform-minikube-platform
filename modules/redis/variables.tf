@@ -34,12 +34,6 @@ variable "memory_limit" {
   default     = "1Gi"
 }
 
-variable "maxmemory" {
-  description = "Valkey `maxmemory` in sentinel mode (eviction policy `volatile-lru`). Keep it about 25% under memory_limit for replication buffers and the resync fork."
-  type        = string
-  default     = "768mb"
-}
-
 variable "node_selector" {
   description = "Node-selector labels the Redis pod must match. Empty = scheduler picks. Set to pin the pod on the node that owns the hostPath data dir (e.g. `{ workload-tier = stateful }`)."
   type        = map(string)

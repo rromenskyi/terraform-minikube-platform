@@ -21,6 +21,18 @@ locals {
   single_instances   = (var.enabled && !var.sentinel.enabled) ? toset(["enabled"]) : toset([])
   sentinel_instances = (var.enabled && var.sentinel.enabled) ? toset(["enabled"]) : toset([])
 
+  # Sentinel mode: Valkey's `maxmemory` is 60% of the pod's memory limit.
+  # The other 40% covers allocator overhead, replication buffers and the
+  # copy-on-write growth of the fork a full resync starts. Derived, not a
+  # separate input, so the two can't drift apart. null = limit not in Mi/Gi
+  # (rejected by the precondition on the sentinel release).
+  memory_limit_mib = try(
+    tonumber(regex("^([0-9]+)Mi$", var.memory_limit)[0]),
+    tonumber(regex("^([0-9]+)Gi$", var.memory_limit)[0]) * 1024,
+    null
+  )
+  maxmemory = local.memory_limit_mib == null ? "" : "${floor(local.memory_limit_mib * 0.6)}mb"
+
   # Shorthand for the propagated null-label tag set.
   tags = module.label.tags
 }
@@ -355,6 +367,10 @@ resource "helm_release" "valkey_sentinel" {
       condition     = var.storage_class == ""
       error_message = "Sentinel mode runs Valkey as a cache: AOF and RDB are off (see commonConfiguration), so a PVC from storage_class would hold nothing. Leave storage_class empty, or add a durable mode before relying on persistence."
     }
+    precondition {
+      condition     = local.memory_limit_mib != null
+      error_message = "Sentinel mode derives Valkey's maxmemory from memory_limit, so memory_limit must be a whole number of Mi or Gi (e.g. \"1Gi\", \"768Mi\")."
+    }
   }
 
   name       = "redis"
@@ -392,13 +408,13 @@ resource "helm_release" "valkey_sentinel" {
     # [FLUSHDB, FLUSHALL]` (rendered into primary/replica.conf, a separate
     # field) is untouched.
     #
-    # `maxmemory` keeps the dataset under the pod limit (headroom for
-    # replication buffers and the full-resync fork); `volatile-lru` evicts
+    # `maxmemory` (local.maxmemory, 60% of memory_limit) keeps the dataset
+    # under the pod limit; `volatile-lru` evicts
     # only keys that carry a TTL, so cache entries go first and keys
     # without a TTL are never dropped (writes fail with OOM instead).
     # Without it the server grows until the kernel kills it, and since
     # replicas hold the same data, all pods die together.
-    commonConfiguration = "appendonly no\nsave \"\"\nmaxmemory ${var.maxmemory}\nmaxmemory-policy volatile-lru"
+    commonConfiguration = "appendonly no\nsave \"\"\nmaxmemory ${local.maxmemory}\nmaxmemory-policy volatile-lru"
 
     image = {
       registry   = "docker.io"
