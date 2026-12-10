@@ -391,7 +391,14 @@ resource "helm_release" "valkey_sentinel" {
     # default `commonConfiguration` — the default `disableCommands:
     # [FLUSHDB, FLUSHALL]` (rendered into primary/replica.conf, a separate
     # field) is untouched.
-    commonConfiguration = "appendonly no\nsave \"\""
+    #
+    # `maxmemory` keeps the dataset under the pod limit (headroom for
+    # replication buffers and the full-resync fork); `volatile-lru` evicts
+    # only keys that carry a TTL, so cache entries go first and keys
+    # without a TTL are never dropped (writes fail with OOM instead).
+    # Without it the server grows until the kernel kills it, and since
+    # replicas hold the same data, all pods die together.
+    commonConfiguration = "appendonly no\nsave \"\"\nmaxmemory ${var.maxmemory}\nmaxmemory-policy volatile-lru"
 
     image = {
       registry   = "docker.io"
@@ -446,6 +453,13 @@ resource "helm_release" "valkey_sentinel" {
       # 3 pods + quorum 2 → survives 1 loss; 5 pods + quorum 3 →
       # survives 2 losses). Operator's `replica_count` maps 1:1.
       replicaCount = var.sentinel.replica_count
+      # Without this the chart applies its `nano` preset (192Mi limit),
+      # silently ignoring memory_request / memory_limit.
+      resourcesPreset = "none"
+      resources = {
+        requests = { cpu = "100m", memory = var.memory_request }
+        limits   = { cpu = "500m", memory = var.memory_limit }
+      }
       persistence = {
         enabled      = var.storage_class != ""
         storageClass = var.storage_class
