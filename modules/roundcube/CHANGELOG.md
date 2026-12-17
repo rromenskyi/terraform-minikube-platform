@@ -7,6 +7,9 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- Roundcube 1.7.7 (was 1.7.5): the 1.7.6 and 1.7.7 security fixes (CSRF, Sieve script injection, SSRF in the CSS proxy, IMAP command injection, among others). The image brings PHP 8.4.29 (the December 17 PHP security release; mod_php use-after-free and memory corruption). Same branch, no schema change.
+
 ### Changed
 - Roundcube 1.7.5 (was 1.6.20). The first start migrates the SQLite schema (`session.changed` becomes `expires_at`, new `uploads` table), so going back to 1.6 needs the pre-upgrade `sqlite.db` from backup. Logout now also ends the Zitadel session (`oauth_logout_uri` was ignored by 1.6). `oauth_auth_type` is pinned to XOAUTH2, the mechanism 1.6 used.
 
