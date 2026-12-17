@@ -170,7 +170,7 @@ A separate top-level stack for `mail.<primary_mail_domain>`, wired in `mail.tf`.
 - Admin/account WebUI hidden behind a random per-deploy URL prefix (`random_password.admin_path`) — operator-only, no public discovery surface.
 - SMTP outbound goes through `MtaRoute Relay smarthost` to the public Postfix relay VPS (`var.smarthost_*`). SMTP inbound :25 lands at a sibling `socat` Deployment (`stalwart-smtp-relay`) bound to the WireGuard interface and forwarded back to the public relay's chain — Cloudflare Tunnel does not forward TCP/25.
 
-**Roundcube** (`modules/roundcube`, 1.6.x):
+**Roundcube** (`modules/roundcube`, 1.7.x):
 - The actual mailbox UI (Stalwart's built-in webui has admin/account but no inbox view).
 - Deployment, 1 replica, hostPath SQLite at `<host_volume_path>/mail/roundcube/db/` (init container `fix-db-perms` chowns to apache uid 33).
 - OIDC-only auth — no password login. Roundcube's built-in OAuth2 flow (core feature in 1.5+, NOT a plugin) issues a Zitadel `OIDC_AUTH_METHOD_TYPE_BASIC` confidential client; the client secret rides into the pod via a k8s Secret (config.inc.php reads `getenv('ROUNDCUBE_OAUTH_CLIENT_SECRET')`) because TF doesn't detect drift on sensitive ConfigMap data.
