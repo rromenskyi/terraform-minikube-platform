@@ -307,7 +307,7 @@ resource "kubernetes_stateful_set_v1" "postgres" {
 #
 # The Job uses `for_each = local.instances` to disappear cleanly when
 # `var.enabled = false`, mirrors the rest of the module. The pod
-# image is `postgres:16-alpine` so `psql` is in PATH; password comes
+# image is `postgres:*-alpine` so `psql` is in PATH; password comes
 # from the same superuser Secret the StatefulSet's `env_from` uses.
 # `IF NOT EXISTS` keeps the Job idempotent across restarts; there's
 # no spec change after the first successful apply unless the extension
