@@ -8,6 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- Vault 2.2.2 (was 2.2.1). Init Job (`init_image`) `bitnami/kubectl` digest of 2026-12-09 (kubectl 1.37.4).
 - Vault 2.2.1. Init Job (`init_image`) `bitnami/kubectl` digest of 2026-11-08 (kubectl 1.37.2, rebuilt image).
 - vault-config-operator chart v1.0.6.
 - Vault init Job (`init_image`) `bitnami/kubectl` digest of 2026-10-31 (kubectl 1.37.2).

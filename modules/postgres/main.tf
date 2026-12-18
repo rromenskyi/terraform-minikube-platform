@@ -190,7 +190,7 @@ resource "kubernetes_stateful_set_v1" "postgres" {
 
         container {
           name  = "postgres"
-          image = "postgres:18.6-alpine"
+          image = "postgres:18.7-alpine"
 
           # Override the image's default `CMD ["postgres"]` to inject
           # `shared_preload_libraries=pg_stat_statements`. The
@@ -307,7 +307,7 @@ resource "kubernetes_stateful_set_v1" "postgres" {
 #
 # The Job uses `for_each = local.instances` to disappear cleanly when
 # `var.enabled = false`, mirrors the rest of the module. The pod
-# image is `postgres:16-alpine` so `psql` is in PATH; password comes
+# image is `postgres:*-alpine` so `psql` is in PATH; password comes
 # from the same superuser Secret the StatefulSet's `env_from` uses.
 # `IF NOT EXISTS` keeps the Job idempotent across restarts; there's
 # no spec change after the first successful apply unless the extension
@@ -342,7 +342,7 @@ resource "kubernetes_job_v1" "pg_extensions" {
 
         container {
           name  = "psql"
-          image = "postgres:18.6-alpine"
+          image = "postgres:18.7-alpine"
 
           # `psql` reads `PGPASSWORD`, not `POSTGRES_PASSWORD` (which is
           # what the Postgres image's docker-entrypoint.sh consumes).

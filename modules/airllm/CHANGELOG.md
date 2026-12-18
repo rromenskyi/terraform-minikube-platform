@@ -7,6 +7,9 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- `postgres:18.7-alpine` (was 18.6) for the helper containers (`pg_isready` / `psql`).
+
 ### Security
 - The public route refuses `/metrics` (403 from a loopback-only allow-list on
   a higher-priority rule). The gateway serves Prometheus metrics

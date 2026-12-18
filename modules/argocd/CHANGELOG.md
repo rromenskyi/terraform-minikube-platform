@@ -8,6 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- argo-cd chart 10.20.12 (was 10.17.0), Argo CD v3.6.6 (was v3.6.1). Since chart 10.20.0 the Redis pod, and the repo server unless repo server RBAC is configured, no longer get a service account token mounted.
 - argo-cd chart 10.17.0 (Argo CD v3.6.1). Applications with `ServerSideApply=true` now also use server-side diff.
 
 ### Security

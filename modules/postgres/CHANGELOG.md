@@ -18,6 +18,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
   empty data dir.
 
 ### Changed
+- `postgres:18.7-alpine` (was 18.6) for the helper containers (`pg_isready` / `psql`).
 - File layout split into `main.tf` / `variables.tf` / `outputs.tf` per AGENT.md
   module conventions. Pure file reorganisation — no resource, input, output, or
   default value changed; `terraform plan` is identical before and after.

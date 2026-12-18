@@ -51,7 +51,7 @@ No modules.
 | <a name="input_oidc_client_secret"></a> [oidc\_client\_secret](#input\_oidc\_client\_secret) | Client secret for the OIDC application Argo CD uses. Sensitive — the value lands in a Helm-managed Secret inside the cluster. | `string` | `""` | no |
 | <a name="input_oidc_issuer"></a> [oidc\_issuer](#input\_oidc\_issuer) | OIDC issuer URL. When set together with `oidc_client_id` and `oidc_client_secret`, the chart renders a direct `oidc.config` and the UI gets a `Sign in with OIDC` button. Empty inputs disable the integration; only the chart-generated local admin remains. | `string` | `""` | no |
 | <a name="input_tolerations"></a> [tolerations](#input\_tolerations) | Taints every Argo CD pod tolerates. Empty list = pods cannot land on any tainted node. | <pre>list(object({<br/>    key                = optional(string)<br/>    operator           = optional(string)<br/>    value              = optional(string)<br/>    effect             = optional(string)<br/>    toleration_seconds = optional(string)<br/>  }))</pre> | `[]` | no |
-| <a name="input_version_pin"></a> [version\_pin](#input\_version\_pin) | Helm chart version for argo/argo-cd. Pinned so an upstream re-tag doesn't silently change behavior across applies. Bump deliberately when a new chart fixes a CVE or ships a desired feature. | `string` | `"9.5.11"` | no |
+| <a name="input_version_pin"></a> [version\_pin](#input\_version\_pin) | Helm chart version for argo/argo-cd. Pinned so an upstream re-tag doesn't silently change behavior across applies. Bump deliberately when a new chart fixes a CVE or ships a desired feature. | `string` | `"10.20.12"` | no |
 
 ## Outputs
 
