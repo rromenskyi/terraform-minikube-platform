@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- Zitadel and its login UI v4.22.1 (was v4.20.1): two critical privilege-escalation fixes (GHSA-qx3g-qf45-rmvq, GHSA-5gr8-8wfj-3rhc), account takeover and MFA bypass fixes in Login V2. See the zitadel module changelog.
 - Roundcube 1.7.7 (was 1.7.5; PHP 8.4.29): Roundcube's own 1.7.6 / 1.7.7 security fixes and the December 17 PHP security release (critical mod_php flaws CVE-2026-151113, CVE-2026-150630; OPcache CVE-2026-150691). See the roundcube module changelog.
 - WordPress component image re-pinned to the current build of `7.1-php8.3-apache` (`sha256:5514072b…`, PHP 8.3.37; was 8.3.36): the November PHP security release (CVE-2026-129496, CVE-2026-126714, CVE-2026-115560 among others). PHP 8.3.38 with the December fixes is not in a build of the tag yet.
 
