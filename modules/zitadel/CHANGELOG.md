@@ -11,6 +11,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 - PAT broker (`pat_broker_image`) `bitnami/kubectl` digest of 2026-11-08 (kubectl 1.37.2, rebuilt image).
 
 ### Security
+- Zitadel and the login UI default to v4.22.1 (was v4.20.1). Fixes the critical GHSA-qx3g-qf45-rmvq (escalation to instance/system admin via project creation) and GHSA-5gr8-8wfj-3rhc (taking over another organization's project), the high GHSA-6hq4-74jm-4hj4 and GHSA-8cr2-7rvm-hxq5 (account takeover: password reset code, host header in the Login V2 IdP flow), GHSA-qqv8-37gw-ww2q (MFA bypass on authenticator enrollment) and GHSA-g8gm-547r-665m (unauthenticated SAML attribute disclosure), and two medium Login V2 issues. No breaking changes between the releases; the new pod runs the schema setup (`start-from-init`) while the old one keeps serving.
 - Zitadel and the login UI default to v4.20.1. The login image moves to Next.js 16.4.3, fixing GHSA-673q-mjm6-r5xr and GHSA-2464-fhr4-w9xw (the latter was already mitigated by the `/_next/image` block).
 - Zitadel and the login UI default to v4.19.5 (Next.js 16.3.6 in the login image), fixing several unauthenticated remote code execution bugs in Next.js 16.2.
 - The login route refuses `/ui/v2/login/_next/image` (403). The login UI does not use Next.js's image optimizer, which had unauthenticated RCE bugs still open in Next.js 16.3 (GHSA-2464-fhr4-w9xw).
