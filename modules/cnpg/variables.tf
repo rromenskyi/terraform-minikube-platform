@@ -57,7 +57,7 @@ variable "name" {
 variable "image" {
   description = "Postgres image (CloudNativePG operand image). `standard` images carry the contrib extensions and all locales."
   type        = string
-  default     = "ghcr.io/cloudnative-pg/postgresql:18.6-standard-trixie"
+  default     = "ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie"
 }
 
 variable "instances" {

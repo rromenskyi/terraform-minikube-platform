@@ -507,7 +507,7 @@ locals {
         # Defaults below are the values that survived a real ARC
         # build cycle on this cluster.
         enabled   = false
-        image_tag = "v0.34.2"
+        image_tag = "v0.35.2"
         host_path = "/data/vol/buildkit-cache"
         # Non-empty = the cache on a PVC of this class (`storage_size`)
         # instead of `host_path`, so it follows the Pod across nodes.

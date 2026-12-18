@@ -190,7 +190,7 @@ resource "kubernetes_stateful_set_v1" "postgres" {
 
         container {
           name  = "postgres"
-          image = "postgres:18.6-alpine"
+          image = "postgres:18.7-alpine"
 
           # Override the image's default `CMD ["postgres"]` to inject
           # `shared_preload_libraries=pg_stat_statements`. The
@@ -342,7 +342,7 @@ resource "kubernetes_job_v1" "pg_extensions" {
 
         container {
           name  = "psql"
-          image = "postgres:18.6-alpine"
+          image = "postgres:18.7-alpine"
 
           # `psql` reads `PGPASSWORD`, not `POSTGRES_PASSWORD` (which is
           # what the Postgres image's docker-entrypoint.sh consumes).

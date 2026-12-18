@@ -8,6 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- PAT broker (`pat_broker_image`) `bitnami/kubectl` digest of 2026-12-09 (kubectl 1.37.4); `postgres:18.7-alpine` (was 18.6) for the helper containers (`pg_isready` / `psql`).
 - PAT broker (`pat_broker_image`) `bitnami/kubectl` digest of 2026-11-08 (kubectl 1.37.2, rebuilt image).
 
 ### Security

@@ -196,7 +196,7 @@ resource "kubernetes_job_v1" "postgres_setup" {
 
         container {
           name  = "postgres-setup"
-          image = "postgres:18.6-alpine"
+          image = "postgres:18.7-alpine"
 
           # Password from a Secret, not the command line: Job specs are
           # readable far more widely than Secrets.
@@ -384,7 +384,7 @@ resource "kubernetes_job_v1" "postgres_setup_extra" {
 
         container {
           name  = "postgres-setup"
-          image = "postgres:18.6-alpine"
+          image = "postgres:18.7-alpine"
 
           # Password from a Secret, not the command line: Job specs are
           # readable far more widely than Secrets.

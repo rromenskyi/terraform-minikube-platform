@@ -33,6 +33,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
   instead of embedding it in the command line.
 
 ### Changed
+- `postgres:18.7-alpine` (was 18.6) for the helper containers (`pg_isready` / `psql`).
 - Per-project MySQL 8.4.13.
 - **BREAKING (behaviour):** the tenant AppProject no longer allows Argo CD's
   namespace. Bootstrap Applications move to a new `<ns>-bootstrap` project

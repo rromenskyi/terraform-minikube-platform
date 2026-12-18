@@ -16,6 +16,7 @@ and this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - `replica_cluster.resources` and `replica_cluster.parameters`: the second cluster's own requests/limits and parameters merged over `parameters` (e.g. a smaller `shared_buffers` on smaller nodes).
 
 ### Changed
+- PostgreSQL 18.7 (`ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie`, was 18.6). **Rolls every cluster:** CNPG recreates the replicas and then restarts or switches over the primary (a short write outage per cluster).
 - plugin-barman-cloud chart 0.9.0 (v0.16.0): zstd base backups, S3 addressing style and SSE-C, multiple plugin replicas; its sidecar image fixes GHSA-6q48-6c7w-9gw2 (certifi). CNPG rolls every cluster with backups on to the new sidecar right after the upgrade (replicas recreated, primary restarted or switched over per `primaryUpdateMethod`); the plugin Deployment itself is `Recreate`, so a backup started in that minute retries.
 
 ### Added

@@ -8,6 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- `hashicorp/vault:2.2.2` (was 2.2.1) for the Vault snapshot container.
 - Vault backup image hashicorp/vault:2.2.1.
 
 ### Added

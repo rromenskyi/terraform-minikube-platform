@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `host_rate_limit` in component yaml: a request rate limit on every route of a component. See the project module changelog.
 
 ### Changed
+- Image and chart bumps: PostgreSQL 18.7 (CNPG clusters and the `postgres:18.7-alpine` helper containers), Longhorn chart 1.13.1, argo-cd chart 10.20.12 (Argo CD v3.6.6), Vault 2.2.2, buildkitd v0.35.2, and the 2026-12-09 `bitnami/kubectl` digest. **Rolls the Postgres clusters** (a short write outage per cluster); apply in a quiet moment. See the module changelogs.
 - cluster-autoscaler no longer evicts DaemonSet Pods during a scale-down, so the CSI node plugin stays until the workload volumes are unmounted. See the module changelog.
 - ARC listener Pods may be evicted by cluster-autoscaler (`safe-to-evict`), so they no longer keep a power-managed node on. See the module changelog.
 - `platform` namespace quota 32 → 40 CPU and 64Gi → 80Gi memory limits (`config/limits/platform.yaml`), room for a second Postgres cluster (`services.cnpg.extra_clusters`): limits were at 30 CPU / 55.4Gi.

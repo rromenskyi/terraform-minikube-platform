@@ -127,7 +127,7 @@ resource "kubernetes_job_v1" "pg_dashboard_ro_setup" {
 
         container {
           name  = "pg-dashboard-ro-setup"
-          image = "postgres:18.6-alpine"
+          image = "postgres:18.7-alpine"
 
           env_from {
             secret_ref {

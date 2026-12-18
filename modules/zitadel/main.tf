@@ -161,7 +161,7 @@ resource "kubernetes_job_v1" "postgres_setup" {
 
         container {
           name  = "postgres-setup"
-          image = "postgres:18.6-alpine"
+          image = "postgres:18.7-alpine"
 
           # Password from a Secret, not the command line: Job specs are
           # readable far more widely than Secrets.
@@ -308,7 +308,7 @@ resource "kubernetes_deployment_v1" "zitadel" {
         # pod until the database answers.
         init_container {
           name    = "wait-postgres"
-          image   = "postgres:18.6-alpine"
+          image   = "postgres:18.7-alpine"
           command = ["sh", "-c", "until pg_isready -h ${var.postgres_host} -p 5432 -t 2; do echo 'waiting for postgres'; sleep 2; done"]
 
           resources {
