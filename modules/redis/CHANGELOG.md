@@ -8,14 +8,19 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
-- Sentinel: a restarted Valkey no longer comes back as an empty primary.
-  Storage is an emptyDir with AOF/RDB off, so when the primary restarted
-  before Sentinel failed over (a crash, or the chart's 20 s preStop failover
-  running out), the chart started it as the primary again and the replicas
-  full-synced from it: a rolling update wiped the whole cache this way.
-  `scripts/empty-primary-guard.sh` (appended through `replica.preExecCmds`)
-  now runs `SENTINEL FAILOVER` first and starts the node as a replica of the
-  promoted one; with no replica to promote it starts as before.
+- Sentinel: a restarted Valkey no longer comes back as an empty primary
+  while a replica can take over. Storage is an emptyDir with AOF/RDB off,
+  so when the primary restarted before Sentinel failed over (a crash, or the
+  chart's 20 s preStop failover running out), the chart started it as the
+  primary again and the replicas full-synced from it: a rolling update wiped
+  the whole cache this way. `scripts/empty-primary-guard.sh` (appended
+  through `replica.preExecCmds`) now asks a peer Sentinel to fail over and
+  starts the node as a replica of the promoted one; if the outcome is unclear
+  it exits so the container retries. It still starts as an empty primary when
+  no peer Sentinel answers or there is no replica to promote (`NOGOODSLAVE`,
+  e.g. the only promotable replica is down: `no_primary_nodes` replicas never
+  qualify). Sentinel may also promote a replica still in its initial sync if
+  the primary fails within seconds of that replica's restart.
 
 ### Security
 - Sentinel: Valkey and Sentinel `latest` digests of 2026-12-09 (Valkey 9.2.2,

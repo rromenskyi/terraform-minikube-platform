@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - WordPress component image re-pinned to the current build of `7.1-php8.3-apache` (`sha256:5514072b…`, PHP 8.3.37; was 8.3.36): the November PHP security release (CVE-2026-129496, CVE-2026-126714, CVE-2026-115560 among others). PHP 8.3.38 with the December fixes is not in a build of the tag yet.
 
 ### Fixed
-- Sentinel-mode Valkey: a restarted primary no longer comes back empty and gets the replicas to drop their data (the 2026-12-10 cache wipe on a rolling update). It asks Sentinel to fail over first and starts as a replica. See the redis module changelog.
+- Sentinel-mode Valkey: a restarted primary no longer comes back empty and gets the replicas to drop their data (the 2026-12-10 cache wipe on a rolling update) while a replica can take over: it asks Sentinel to fail over first and starts as a replica. Not covered: no promotable replica up. See the redis module changelog.
 
 ### Added
 - `services.samba.async_writes` (default false): Samba's default async writes instead of inline ones; see the samba module changelog.
