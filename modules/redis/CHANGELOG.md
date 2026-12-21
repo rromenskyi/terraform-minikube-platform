@@ -7,6 +7,27 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Sentinel: a restarted Valkey no longer comes back as an empty primary
+  while a replica can take over. Storage is an emptyDir with AOF/RDB off,
+  so when the primary restarted before Sentinel failed over (a crash, or the
+  chart's 20 s preStop failover running out), the chart started it as the
+  primary again and the replicas full-synced from it: a rolling update wiped
+  the whole cache this way. `scripts/empty-primary-guard.sh` (appended
+  through `replica.preExecCmds`) now asks every peer Sentinel: if any names
+  another primary that answers as one, the node joins it as a replica; otherwise it requests a
+  failover and starts as a replica of the promoted node. If the outcome is
+  unclear it exits so the container retries. It still starts as an empty
+  primary when no peer Sentinel answers or every peer answers `NOGOODSLAVE`
+  (e.g. the only promotable replica is down: `no_primary_nodes` replicas
+  never qualify). Sentinel may also promote a replica still in its initial sync if
+  the primary fails within seconds of that replica's restart.
+
+### Security
+- Sentinel: Valkey and Sentinel `latest` digests of 2026-12-09 (Valkey 9.2.2,
+  Sentinel 9.2.2; were 9.1.2 / 9.1.3). OS package fixes (curl, expat, krb5,
+  glibc among others).
+
 ### Changed
 - Sentinel: HAProxy 3.2 (LTS; was 3.0); Valkey and Sentinel digests of 2026-11-08 (same versions, 9.1.2 and 9.1.3, rebuilt images).
 

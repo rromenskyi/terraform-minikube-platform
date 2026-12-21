@@ -488,15 +488,21 @@ resource "helm_release" "valkey_sentinel" {
       # block REPLACES it wholesale (the chart's render path
       # resolves a single `affinity:` field, no merge).
       affinity = var.affinity
+      # `preExecCmds` runs inside start-node.sh right before
+      # `exec valkey-server "${ARGS[@]}"`.
       # `no_primary_nodes`: the chart has no per-pod config, so the pod
       # learns its node from the downward API and, on a listed node, adds
-      # `--replica-priority 0` to the server args. `preExecCmds` runs inside
-      # start-node.sh right before `exec valkey-server "${ARGS[@]}"`.
+      # `--replica-priority 0` to the server args.
+      # The empty-primary guard (scripts/empty-primary-guard.sh) keeps a
+      # restarted, empty node from coming back as the primary.
       extraEnvVars = length(var.sentinel.no_primary_nodes) == 0 ? [] : [{
         name      = "NODE_NAME"
         valueFrom = { fieldRef = { fieldPath = "spec.nodeName" } }
       }]
-      preExecCmds = length(var.sentinel.no_primary_nodes) == 0 ? "" : "case \" ${join(" ", var.sentinel.no_primary_nodes)} \" in *\" $NODE_NAME \"*) ARGS+=(\"--replica-priority\" \"0\");; esac"
+      preExecCmds = join("\n", compact([
+        length(var.sentinel.no_primary_nodes) == 0 ? "" : "case \" ${join(" ", var.sentinel.no_primary_nodes)} \" in *\" $NODE_NAME \"*) ARGS+=(\"--replica-priority\" \"0\");; esac",
+        file("${path.module}/scripts/empty-primary-guard.sh"),
+      ]))
     }
   })]
 }
