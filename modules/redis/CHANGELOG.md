@@ -15,7 +15,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
   primary again and the replicas full-synced from it: a rolling update wiped
   the whole cache this way. `scripts/empty-primary-guard.sh` (appended
   through `replica.preExecCmds`) now asks every peer Sentinel: if any names
-  another primary, the node joins it as a replica; otherwise it requests a
+  another primary that answers as one, the node joins it as a replica; otherwise it requests a
   failover and starts as a replica of the promoted node. If the outcome is
   unclear it exits so the container retries. It still starts as an empty
   primary when no peer Sentinel answers or every peer answers `NOGOODSLAVE`

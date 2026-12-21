@@ -27,14 +27,18 @@ if [[ "$VALKEY_REPLICATION_MODE" == "primary" && "$valkeyRetVal" -eq 0 ]]; then
   # Sets guard_other to "host port" when some peer names a primary other
   # than this node; returns 1 when no peer gives a well-formed address
   # (valkey-cli exits 0 on error replies, hence the shape check).
+  # A named primary counts only if it answers `role` as master itself, so a
+  # Sentinel still naming an earlier, now dead primary is skipped.
+  guard_is_primary() { [[ "$(REDISCLI_AUTH="$VALKEY_PASSWORD" timeout 3 valkey-cli -h "$1" -p "$2" role 2>/dev/null | head -1)" == master ]]; }
   guard_ask_peers() {
-    local peer addr seen=1
+    local peer addr seen=1 list=("$@")
+    ((${#list[@]})) || list=("${guard_peers[@]}")
     guard_other=""
-    for peer in "${guard_peers[@]}"; do
+    for peer in "${list[@]}"; do
       addr=($(guard_sentinel ${peer} get-primary-addr-by-name myprimary))
       [[ ${#addr[@]} -eq 2 && "${addr[1]}" =~ ^[0-9]+$ ]] || continue
       seen=0
-      if [[ "${addr[0]}" != "$guard_self" ]]; then
+      if [[ "${addr[0]}" != "$guard_self" ]] && guard_is_primary "${addr[0]}" "${addr[1]}"; then
         guard_other="${addr[0]} ${addr[1]}"
         return 0
       fi
@@ -62,6 +66,10 @@ if [[ "$VALKEY_REPLICATION_MODE" == "primary" && "$valkeyRetVal" -eq 0 ]]; then
   else
     guard_accepted=1 guard_nogood=0
     for guard_peer in "${guard_peers[@]}"; do
+      # Re-ask this peer right before: it may have learned of a new primary.
+      if guard_ask_peers "$guard_peer" && [[ -n "$guard_other" ]]; then
+        break
+      fi
       guard_reply="$(guard_sentinel ${guard_peer} failover myprimary)"
       info "empty-primary guard: every peer Sentinel lists this node as primary; FAILOVER via ${guard_peer% *} -> ${guard_reply:-no answer}"
       if [[ "$guard_reply" == OK || "$guard_reply" == *INPROG* ]]; then
@@ -70,7 +78,10 @@ if [[ "$VALKEY_REPLICATION_MODE" == "primary" && "$valkeyRetVal" -eq 0 ]]; then
       fi
       [[ "$guard_reply" == *NOGOODSLAVE* ]] && guard_nogood=$((guard_nogood + 1))
     done
-    if ((guard_accepted == 0)); then
+    if [[ -n "$guard_other" ]]; then
+      info "empty-primary guard: ${guard_peer% *} now names ${guard_other% *} as primary, starting as its replica"
+      ARGS+=("--replicaof" ${guard_other})
+    elif ((guard_accepted == 0)); then
       guard_deadline=$((SECONDS + 60))
       while ((SECONDS < guard_deadline)); do
         if guard_ask_peers && [[ -n "$guard_other" ]]; then
