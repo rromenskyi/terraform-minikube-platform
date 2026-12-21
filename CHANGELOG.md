@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- MySQL `8.4.13` pinned to its 2026-12-15 rebuild (OS and bundled-tool fixes); nginx 1.31.11-alpine (fallback page, cluster OIDC proxy, static sites); curl 8.24.0 (Zitadel branding Job); vault-config-operator chart v1.0.7. **Restarts the shared MySQL** (a short outage for the WordPress sites); see the module changelogs.
 - Valkey and Sentinel 9.2.2 (`latest` digests of 2026-12-09; OS package CVE fixes). Rolls the `redis-valkey-node` pods one by one; see Fixed for why that no longer empties the cache.
 - terraform-k8s-addons v2.19.0: kube-prometheus-stack 96.7.0 (Grafana 13.4.0; Grafana chart 15 fixes GHSA-w924-56xw-8jfv, the dashboard sidecars sending the Grafana admin credentials with every request; Prometheus Operator v0.95.2) and cert-manager v1.21.4 (dependency CVE fixes). Alertmanager, the operator's admission webhook, Grafana and node-exporter restart once.
 - Zitadel and its login UI v4.22.1 (was v4.20.1): two critical privilege-escalation fixes (GHSA-qx3g-qf45-rmvq, GHSA-5gr8-8wfj-3rhc), account takeover and MFA bypass fixes in Login V2. See the zitadel module changelog.

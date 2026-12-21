@@ -117,7 +117,7 @@ locals {
         enabled                             = false
         hostname                            = ""
         storage_class                       = ""
-        vault_config_operator_chart_version = "v1.0.6"
+        vault_config_operator_chart_version = "v1.0.7"
       }
       argocd = {
         enabled       = false

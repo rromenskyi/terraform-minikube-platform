@@ -312,7 +312,7 @@ resource "kubernetes_job_v1" "mysql_setup" {
 
         container {
           name  = "mysql-setup"
-          image = "mysql:8.4.13"
+          image = "mysql:8.4.13@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac"
 
           resources {
             requests = { cpu = "50m", memory = "64Mi" }

@@ -7,6 +7,9 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- nginx 1.31.11-alpine for the static-site default image (was 1.31.9; libxml2 fixes). MySQL setup Job image pinned to the 2026-12-15 build of `mysql:8.4.13`.
+
 ### Added
 - `network_policies` (domain yaml env): NetworkPolicy presets for pods deployed by Argo CD, selected by labels. Ingress presets `traefik`, `monitoring`, `same_namespace`; egress presets `dns`, `postgres` (shared CNPG), `mail_relay`, `internet` (minus private and operator-listed ranges), `same_namespace`. Targets come from the root (`network_policy_targets`).
 - `shared_services.postgres.extensions` (map shape): extensions the setup Job creates in the project's default database as superuser (e.g. `vector`). Projects without it keep the same setup Job (no replacement).

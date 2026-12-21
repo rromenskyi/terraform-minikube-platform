@@ -7,6 +7,9 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- MySQL image pinned to the 2026-12-15 build of `mysql:8.4.13` (`@sha256:2eefa371…`): same MySQL, rebuilt with OS and bundled-tool fixes (libxml2, Go stdlib in gosu, mysqlsh's Python packages).
+
 
 ### Added
 - `preferred_node_affinity` (label => values): soft node preference (`preferredDuringScheduling`, weight 100).
