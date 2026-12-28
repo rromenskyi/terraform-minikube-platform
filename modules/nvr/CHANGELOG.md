@@ -7,6 +7,9 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- Frigate 0.18.4 (was 0.18.2): unauthenticated root code execution in the bundled nginx (CVE-2026-123007) and an authentication bypass through request smuggling (GHSA-mfpr-ww27-42p4).
+
 ### Added
 - Module `nvr`: Frigate 0.18.2 (pinned by digest) with the configuration
   from `frigate_config`, camera credentials from Vault through VSO,

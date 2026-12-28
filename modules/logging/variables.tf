@@ -19,7 +19,7 @@ variable "namespace" {
 variable "victorialogs_image" {
   description = "VictoriaLogs container image. Single static binary; HTTP ingest + query API on :9428, data on a local path."
   type        = string
-  default     = "victoriametrics/victoria-logs:v1.53.0"
+  default     = "victoriametrics/victoria-logs:v1.57.0"
 }
 
 variable "vector_image" {
@@ -123,7 +123,7 @@ variable "smtp_hello" {
 variable "vmalert_image" {
   description = "vmalert container image (VictoriaMetrics' alerting evaluator). Runs the LogsQL rule groups against VictoriaLogs and fires to Alertmanager."
   type        = string
-  default     = "victoriametrics/vmalert:v1.155.0"
+  default     = "victoriametrics/vmalert:v1.159.0"
 }
 
 variable "alertmanager_url" {

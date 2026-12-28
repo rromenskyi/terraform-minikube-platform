@@ -12,6 +12,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 - argo-cd chart 10.17.0 (Argo CD v3.6.1). Applications with `ServerSideApply=true` now also use server-side diff.
 
 ### Security
+- argo-cd chart 10.20.14 (Argo CD v3.6.7, was v3.6.6): two critical ways for a repository to run commands on the repo-server, stored XSS in the status badge.
 - Chart 10.11.7 (Argo CD v3.5.7).
 - Chart 10.11.6 (Argo CD v3.5.6). Fixes CVE-2026-77459: PreDelete/PostDelete hooks bypassing AppProject restrictions.
 

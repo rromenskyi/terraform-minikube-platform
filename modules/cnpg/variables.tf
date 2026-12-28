@@ -27,7 +27,7 @@ variable "operator_namespace" {
 variable "operator_chart_version" {
   description = "Version of the `cloudnative-pg` Helm chart (cloudnative-pg.github.io/charts)."
   type        = string
-  default     = "0.29.1"
+  default     = "0.30.0"
 }
 
 variable "barman_plugin_chart_version" {
