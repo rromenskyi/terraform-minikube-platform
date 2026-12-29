@@ -122,7 +122,7 @@ variable "backup_read_timeout" {
 }
 
 variable "smart_shutdown_timeout" {
-  description = "Seconds a Postgres instance waits for clients to disconnect on its own (smart shutdown) before a fast shutdown, on a restart or rolling update (`spec.smartShutdownTimeout`, operator default 180). While it waits, the primary takes no new connections: a long wait is write downtime."
+  description = "Seconds a Postgres instance waits for clients to disconnect on its own (smart shutdown) before a fast shutdown, on a restart or rolling update (`spec.smartShutdownTimeout`, the operator's own default is 0 since 1.31). While it waits, the primary takes no new connections: a long wait is write downtime."
   type        = number
   default     = 180
 
