@@ -8,6 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- VictoriaLogs v1.57.0 (was v1.53.0; XSS fix in the web UI, Go security updates), vmalert v1.159.0 (was v1.155.0).
 - Vector 0.61.0.
 - vmalert v1.155.0.
 - VictoriaLogs v1.53.0.

@@ -12,10 +12,11 @@ and this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - `sync.mode = "drop"`: deletes the listed databases on the source after a cutover, only if each is frozen there with no sessions and every table is in this cluster with at least as many rows.
 - `sync.databases`: copy (and freeze, thaw) only the listed databases; `sync.timeout`: how long Terraform waits for the copy Job (default 30m, as before).
 - `backup_read_timeout`: barman-cloud `--read-timeout` for WAL archive and restore (default 60, barman's own).
-- `smart_shutdown_timeout` (`spec.smartShutdownTimeout`, default 180 as the operator's).
+- `smart_shutdown_timeout` (`spec.smartShutdownTimeout`, default 180).
 - `replica_cluster.resources` and `replica_cluster.parameters`: the second cluster's own requests/limits and parameters merged over `parameters` (e.g. a smaller `shared_buffers` on smaller nodes).
 
 ### Changed
+- CloudNativePG operator 1.31.0 (chart 0.30.0, was 1.30.1). **Restarts every Postgres instance once**: the Pod definition changes. Instance pods no longer mount a service account token by default; new databases revoke `CONNECT` from `PUBLIC`, existing ones keep it.
 - PostgreSQL 18.7 (`ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie`, was 18.6). **Rolls every cluster:** CNPG recreates the replicas and then restarts or switches over the primary (a short write outage per cluster).
 - plugin-barman-cloud chart 0.9.0 (v0.16.0): zstd base backups, S3 addressing style and SSE-C, multiple plugin replicas; its sidecar image fixes GHSA-6q48-6c7w-9gw2 (certifi). CNPG rolls every cluster with backups on to the new sidecar right after the upgrade (replicas recreated, primary restarted or switched over per `primaryUpdateMethod`); the plugin Deployment itself is `Recreate`, so a backup started in that minute retries.
 
