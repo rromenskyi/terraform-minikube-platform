@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- Stalwart v1.3.2 with WebUI v2.3.1 (was v1.0.3), see the stalwart module changelog.
+- WordPress component image `7.2-php8.3-apache` (was `7.1-php8.3-apache`): PHP 8.3.38 with the December 17 security fixes (critical mod_php flaws CVE-2026-151113, CVE-2026-150630), which the 7.1 tag has no build for. **Core moves from 7.1 to 7.2**: on each site open `/wp-admin/` once and press "Update WordPress Database"; until then the admin pages redirect to that prompt.
 - terraform-k8s-addons v2.20.0: Traefik v3.8.3 (was v3.7.17) with the advisories fixed since v3.7.18, and Grafana 13.4.1 (seven CVEs, among them the critical CVE-2026-142621).
 - Frigate 0.18.4, Zitadel and its login UI v4.23.2, Argo CD v3.6.7 (chart 10.20.14): each fixes published high or critical advisories, see the module changelogs.
 - CloudNativePG 1.31.0 (**rolls every Postgres instance**), Vault 2.2.3, VictoriaLogs v1.57.0, vmalert v1.159.0, cloudflared 2026.12.2 (needs TLS 1.3 to the Cloudflare edge).

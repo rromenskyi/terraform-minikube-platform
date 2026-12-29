@@ -7,6 +7,18 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- **Stalwart v1.3.2** (was v1.0.3), WebUI v2.3.1 (was v2.0.5): OAuth device-flow
+  account takeover, memory exhaustion through message headers and Sieve
+  variables, app passwords exceeding their creator's permissions. The first
+  start migrates the settings in the store ("Configuration migrated from
+  version 0 to 1"). `STALWART_UPDATE_ROLE_PERMISSIONS=true` adds the
+  permissions of the new features to the default roles. stalwart-cli stays at
+  v1.0.14: the applier parses its table output, which 2.x changed.
+  Not v1.4.0 yet: it replaces `MtaRoute.authSecret` with `auth`, so the plan's
+  smart host and ingest routes would fail to be created after the applier
+  removed the old ones.
+
 ### Changed
 - **Stalwart v1.0.3** (from 0.16.27), stalwart-cli v1.0.14, WebUI v2.0.5.
   v1 cannot open a 0.16 store, so the first v1 start copies it: the new

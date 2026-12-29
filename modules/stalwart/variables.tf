@@ -25,7 +25,7 @@ variable "volume_base_path" {
 variable "image" {
   description = "Stalwart server container image. Repo changed from stalwartlabs/mail-server to stalwartlabs/stalwart at 0.16. Pin a specific tag — `latest` would silently pull schema changes between restarts. v1 cannot open a 0.16 store: on the first v1 start the `migrate-v1` init container copies the 0.16 store into a new one (see `migrate_image`)."
   type        = string
-  default     = "stalwartlabs/stalwart:v1.0.3@sha256:73c684a84c24f5b4206ec266a8deb8986fe44a9f623997e07f084388d943c8bd"
+  default     = "stalwartlabs/stalwart:v1.3.2@sha256:387e8b7a1ff8b51356c67b7f9df2e4832d6f9015ed17237324a5d0207619028a"
 }
 
 variable "migrate_image" {
@@ -43,7 +43,7 @@ variable "cli_url" {
 variable "webui_url" {
   description = "URL of the upstream Stalwart WebUI bundle. Pinned to the version that ships with the server image — stale bundles drift the API contract; v1 serves only WebUI 2.x. The init container downloads it and Stalwart's Application is pointed at the local file; the Zitadel client_id reaches the WebUI through `Application.oauthClientId`."
   type        = string
-  default     = "https://github.com/stalwartlabs/webui/releases/download/v2.0.5/webui.zip"
+  default     = "https://github.com/stalwartlabs/webui/releases/download/v2.3.1/webui.zip"
 }
 
 variable "smtp_relay_listen_ip" {

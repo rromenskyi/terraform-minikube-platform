@@ -720,6 +720,17 @@ resource "kubernetes_deployment_v1" "stalwart" {
             value = "/opt/stalwart-mail/etc/config.json"
           }
 
+          # Adds the permissions that new versions introduce to the default
+          # roles at start; roles created by an older version lack them.
+          # Upstream suggests one restart with it; it stays on so the next
+          # upgrade is covered too. The cost: a permission removed from a
+          # default role comes back on restart. To take one away for good,
+          # list it in the role's `disabledPermissions`.
+          env {
+            name  = "STALWART_UPDATE_ROLE_PERMISSIONS"
+            value = "true"
+          }
+
           # Recovery admin: pinned via env so the bootstrap-mode
           # one-time random password is replaced with our known one.
           # Same env keeps working in normal mode → fallback admin.
