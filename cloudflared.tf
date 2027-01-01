@@ -92,9 +92,10 @@ resource "kubernetes_deployment_v1" "cloudflared" {
               cpu    = "50m"
               memory = "64Mi"
             }
+            # A burst of large downloads (~10 MB/s) OOM-killed a replica at 128Mi.
             limits = {
               cpu    = "200m"
-              memory = "128Mi"
+              memory = "256Mi"
             }
           }
 
