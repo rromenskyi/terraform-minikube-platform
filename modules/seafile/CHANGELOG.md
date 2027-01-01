@@ -8,7 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Security
-- Default image `seafileltd/seafile-mc:14.0.13` (was 14.0.9): 14.0.11 fixes a block overwrite through sync uploads (CVE-2026-144614) and HTTP response splitting in file downloads (CVE-2026-158300); 14.0.12 an unauthenticated upload-status endpoint. The `md_server_snapshots` table upstream asks for in 14.0.11 belongs to the separate metadata server, which this module does not run.
+- Default image `seafileltd/seafile-mc:14.0.13` (was 14.0.9): 14.0.11 fixes a block overwrite through sync uploads (CVE-2026-144614) and HTTP response splitting in file downloads (CVE-2026-158300); 14.0.12 an unauthenticated upload-status endpoint. The `md_server_snapshots` table upstream asks for in 14.0.11 belongs to the separate metadata server, which this module does not run. Legacy wikis can no longer be created or opened (14.0.11); encrypted libraries reject API tokens (14.0.13).
 - MySQL image pinned to the 2026-12-15 build of `mysql:8.4.13` (`@sha256:2eefa371…`): same MySQL, rebuilt with OS and bundled-tool fixes (libxml2, Go stdlib in gosu, mysqlsh's Python packages).
 
 
