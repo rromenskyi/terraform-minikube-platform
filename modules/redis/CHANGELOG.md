@@ -24,6 +24,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
   the primary fails within seconds of that replica's restart.
 
 ### Security
+- ACL keeper image redis 8.10.5-alpine (was 8.10.3), an upstream security release. The keeper only uses its client.
 - Sentinel: Valkey and Sentinel `latest` digests of 2026-12-09 (Valkey 9.2.2,
   Sentinel 9.2.2; were 9.1.2 / 9.1.3). OS package fixes (curl, expat, krb5,
   glibc among others).

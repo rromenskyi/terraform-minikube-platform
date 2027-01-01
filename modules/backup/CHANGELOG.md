@@ -8,6 +8,7 @@ the project itself follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- `mariadb:11.8.10` (was 11.8.9) for the MySQL dump container.
 - `hashicorp/vault:2.2.3` (was 2.2.2) for the Vault snapshot container.
 - `hashicorp/vault:2.2.2` (was 2.2.1) for the Vault snapshot container.
 - Vault backup image hashicorp/vault:2.2.1.

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- Open WebUI v0.14.3 (from v0.13.3) in `config/components/chat.yaml`; upstream asks to update as soon as possible for security fixes it has not listed yet. **One-way database migrations** in 0.13.5 (converts the chat history) and 0.14.0 to 0.14.2: back up the data volume first. Everyone signs in again (browser sessions move to HTTP-only cookies), memories saved in a shared folder become visible to everyone in it, and "Open WebUI Access" is off for machine connections without a saved preference.
+- KEDA 2.21.2, Seafile 14.0.13 and the Redis ACL keeper image redis 8.10.5: see the module changelogs.
 - Stalwart v1.3.2 with WebUI v2.3.1 (was v1.0.3), see the stalwart module changelog.
 - WordPress component image `7.2-php8.3-apache` (was `7.1-php8.3-apache`): PHP 8.3.38 with the December 17 security fixes (critical mod_php flaws CVE-2026-151113, CVE-2026-150630), which the 7.1 tag has no build for. **Core moves from 7.1 to 7.2**: on each site open `/wp-admin/` once and press "Update WordPress Database"; until then the admin pages redirect to that prompt.
 - terraform-k8s-addons v2.20.0: Traefik v3.8.3 (was v3.7.17) with the advisories fixed since v3.7.18, and Grafana 13.4.1 (seven CVEs, among them the critical CVE-2026-142621).

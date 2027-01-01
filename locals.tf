@@ -206,7 +206,7 @@ locals {
       keda = {
         enabled       = false
         namespace     = "keda"
-        version_pin   = "2.21.0"
+        version_pin   = "2.21.2"
         node_selector = {}
         tolerations   = []
       }
@@ -358,7 +358,7 @@ locals {
       seafile = {
         enabled            = false
         namespace          = "seafile"
-        image_tag          = "14.0.9"
+        image_tag          = "14.0.13"
         external_hostname  = ""
         admin_email        = ""
         storage_class      = "longhorn"

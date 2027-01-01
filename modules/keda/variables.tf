@@ -19,7 +19,7 @@ variable "namespace" {
 variable "version_pin" {
   description = "Helm chart version for kedacore/keda (chart and app versions match). Pinned so an upstream release doesn't change CRD shape or defaults across applies."
   type        = string
-  default     = "2.21.0"
+  default     = "2.21.2"
 }
 
 variable "node_selector" {

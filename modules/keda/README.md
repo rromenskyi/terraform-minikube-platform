@@ -59,7 +59,7 @@ bumping `version_pin` or the cluster.
 | <a name="input_namespace"></a> [namespace](#input\_namespace) | Namespace KEDA lives in. Tenants that let KEDA poll their workloads (for example a `metrics-api` trigger) allow ingress from this namespace by name, so keep it stable. | `string` | `"keda"` | no |
 | <a name="input_node_selector"></a> [node\_selector](#input\_node\_selector) | Node selector for every KEDA pod (operator, metrics API server, webhooks). Empty map = land wherever k8s schedules. | `map(string)` | `{}` | no |
 | <a name="input_tolerations"></a> [tolerations](#input\_tolerations) | Tolerations for every KEDA pod, in the k8s toleration shape (`key`, `operator`, `value`, `effect`). | `list(any)` | `[]` | no |
-| <a name="input_version_pin"></a> [version\_pin](#input\_version\_pin) | Helm chart version for kedacore/keda (chart and app versions match). Pinned so an upstream release doesn't change CRD shape or defaults across applies. | `string` | `"2.21.0"` | no |
+| <a name="input_version_pin"></a> [version\_pin](#input\_version\_pin) | Helm chart version for kedacore/keda (chart and app versions match). Pinned so an upstream release doesn't change CRD shape or defaults across applies. | `string` | `"2.21.2"` | no |
 
 ## Outputs
 
